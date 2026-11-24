@@ -49,14 +49,19 @@ paired and their differences stay marked.
 
 ![The document view](screenshots/document-view.png)
 
+**Find**: words typed under the documents (Ctrl+F) are found in both as you type, in paragraphs and table cells. Every
+place is highlighted in yellow, the one gone to in orange; Enter or F3 goes to the next one, here the 4th of 10.
+
+![Finding words in both documents](screenshots/find.png)
+
 **A dark look**: the ribbon's *Dark* box turns the window and the diff view dark. The document view keeps its white
 page.
 
 ![The diff view in a dark look](screenshots/diff-view-dark.png)
 
 **Before the documents**: each side says how to fill it. You can drop a Word document, an Excel workbook, a PDF or a
-text file on it, choose one with *Open…*, type its path, or click the side and paste a text (Ctrl+V). The side
-clicked, where the paste goes, shows in blue.
+text file on it, choose one with *Open…*, type its path, or click the side and paste a text (Ctrl+V); the ▾ beside its
+path lists the documents last opened on that side. The side clicked, where the paste goes, shows in blue.
 
 ![The window before the documents](screenshots/empty.png)
 
