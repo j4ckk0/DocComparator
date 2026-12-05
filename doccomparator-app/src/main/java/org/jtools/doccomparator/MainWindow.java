@@ -66,6 +66,7 @@ final class MainWindow extends JFrame {
         this.settings = settings;
         // the JVM ends with its last window: nothing else keeps it running
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        setIconImages(AppIcon.images());   // the taskbar's and the title bar's, its dialogs' too
         useSwingLocale();
         setJMenuBar(menuBar());
         add(panel, BorderLayout.CENTER);

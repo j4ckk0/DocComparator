@@ -3,6 +3,11 @@
 What each version brought, newest first. The GitHub Releases carry the same notes with the downloads and their
 checksums.
 
+## Unreleased
+
+- **The program's own icon** in the taskbar and the title bar, in place of Java's: two pages side by side, a line
+  taken out of one and put into the other, drawn at each size a desktop asks for.
+
 ## 3.1 — 2026-11-24
 
 - **Find**: a field under the two documents (Ctrl+F) finds words in both as they are typed, in paragraphs and table
