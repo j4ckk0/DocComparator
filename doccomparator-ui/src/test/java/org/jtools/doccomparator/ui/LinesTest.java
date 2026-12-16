@@ -37,6 +37,12 @@ import org.jtools.doccomparator.compare.CompareOptions;
 import org.jtools.doccomparator.compare.Comparison;
 import org.jtools.doccomparator.compare.DocumentComparer;
 import org.jtools.doccomparator.compare.TextSpan;
+import org.jtools.doccomparator.document.Document;
+import org.jtools.doccomparator.document.Formatting;
+import org.jtools.doccomparator.document.ListItem;
+import org.jtools.doccomparator.document.Paragraph;
+import org.jtools.doccomparator.document.Run;
+import org.jtools.doccomparator.document.Table;
 import org.jtools.doccomparator.docx.DocxReader;
 import org.jtools.doccomparator.ui.Lines.Shown;
 import org.junit.jupiter.api.Test;
@@ -209,6 +215,110 @@ class LinesTest {
         assertEquals(List.of(), lines.get(lineWith(lines, "Purpose", Side.LEFT)).left.text.pageMarks());
         List<Line> diff = Lines.of(compare("procedure-revB.docx"), Shown.ALL, FONTS, Palette.LIGHT);
         assertEquals(List.of(), diff.get(lineWith(diff, "Records", Side.LEFT)).left.text.pageMarks(), "the diff view has none");
+    }
+
+    /**
+     * The document's own numbers: a numbered heading's in its text in the document view, its level in the margin; a
+     * list item's counted over the whole document; and where each line is, page and numbers, for the status line —
+     * in the document view only.
+     */
+    @Test
+    void theDocumentViewShowsTheDocumentsNumbersAndSaysWhereEachLineIs() {
+        Comparison comparison = DocumentComparer.compare(numbered("the second item", true),
+                numbered("the 2nd item", true), CompareOptions.TEXT_ONLY);
+        List<Line> lines = Lines.of(comparison, Shown.ALL.withDocumentView(true), FONTS, Palette.LIGHT);
+        LineSide scope = lines.get(lineWith(lines, "Scope", Side.LEFT)).left;
+        assertEquals("H1", scope.marker);
+        assertEquals("1.", scope.text.number(), "in its text, as Word shows it");
+        assertEquals("page 1 \u00B7 \u00A7 1.", scope.place);
+        assertEquals("1.1.", lines.get(lineWith(lines, "Details", Side.LEFT)).left.text.number());
+        LineSide second = lines.get(lineWith(lines, "the second item", Side.LEFT)).left;
+        assertNull(second.marker, "in its text, not in the margin");
+        assertEquals("b)", second.text.number());
+        assertEquals("page 2 \u00B7 \u00A7 1.1. \u00B7 b)", second.place, "where Word's record says its page begins");
+        assertEquals("page 1 \u00B7 \u00A7 1.", lines.get(lineWith(lines, "Some words", Side.LEFT)).left.place,
+                "under its heading");
+        assertEquals("page 1", lines.get(lineWith(lines, "Before", Side.LEFT)).left.place, "under no heading");
+
+        List<Line> unpaged = Lines.of(DocumentComparer.compare(numbered("the second item", false),
+                numbered("the 2nd item", false), CompareOptions.TEXT_ONLY), Shown.ALL.withDocumentView(true), FONTS,
+                Palette.LIGHT);
+        assertEquals("\u00A7 1.", unpaged.get(lineWith(unpaged, "Scope", Side.LEFT)).left.place,
+                "no record of its pages: no page said");
+        assertNull(unpaged.get(lineWith(unpaged, "Before", Side.LEFT)).left.place, "nothing to say");
+
+        List<Line> onlyDifferences = Lines.of(comparison,
+                Shown.ALL.withDocumentView(true).withOnlyDifferences(true), FONTS, Palette.LIGHT);
+        assertEquals("b)", onlyDifferences.get(lineWith(onlyDifferences, "the second item", Side.LEFT)).left.text
+                .number(), "counted whatever is shown");
+
+        List<Line> diff = Lines.of(comparison, Shown.ALL, FONTS, Palette.LIGHT);
+        LineSide diffScope = diff.get(lineWith(diff, "Scope", Side.LEFT)).left;
+        assertEquals("H1", diffScope.marker);
+        assertNull(diffScope.text.number(), "the diff view as it was");
+        assertNull(diffScope.place);
+        assertEquals("b)", diff.get(lineWith(diff, "the second item", Side.LEFT)).left.marker);
+    }
+
+    /**
+     * A heading at a level that shows no number, as an outline list may have: none drawn, nothing said; a heading not
+     * numbered under a numbered one keeps its section; each row of a table on its own page.
+     */
+    @Test
+    void aLevelWithoutNumberShowsNoneAndRowsSayTheirOwnPage() {
+        ListItem chapter = new ListItem("1", 0, "decimal", "%1.", Formatting.NONE, "abstract 0", 1, false);
+        ListItem section = new ListItem("1", 1, "decimal", "%1.%2.", Formatting.NONE, "abstract 0", 1, false);
+        ListItem outline = new ListItem("2", 0, "none", "", Formatting.NONE, "abstract 1", 1, false);
+        Table table = new Table(null, Formatting.NONE, List.of(
+                new Table.Row(List.of(new Table.Cell(Formatting.NONE, List.of(Paragraph.of("first row"))))),
+                new Table.Row(List.of(new Table.Cell(Formatting.NONE, List.of(new Paragraph(null, Formatting.NONE,
+                        0, null, false, List.of(Run.of("second row")), List.of(0))))))));
+        Document document = Document.of("outline", List.of(
+                new Paragraph(null, Formatting.NONE, 1, chapter, false, List.of(Run.of("Chapter"))),
+                new Paragraph(null, Formatting.NONE, 2, section, false, List.of(Run.of("Section"))),
+                new Paragraph(null, Formatting.NONE, 3, null, false, List.of(Run.of("Detail, not numbered"))),
+                Paragraph.of("Under the detail"),
+                new Paragraph(null, Formatting.NONE, 1, outline, false, List.of(Run.of("Outline heading"))),
+                Paragraph.of("Under the outline heading"),
+                table));
+        List<Line> lines = Lines.of(DocumentComparer.compare(document, document, CompareOptions.TEXT_ONLY),
+                Shown.ALL.withDocumentView(true), FONTS, Palette.LIGHT);
+        ComparisonView view = new ComparisonView();
+        view.setLines(lines, -1, Palette.LIGHT);
+        view.setSize(1200, 10);
+        view.setSize(1200, view.getPreferredSize().height);
+        Graphics2D g = new BufferedImage(1200, 800, BufferedImage.TYPE_INT_RGB).createGraphics();
+        view.paint(g);   // laid out and drawn: no empty number to lay out
+        g.dispose();
+
+        LineSide heading = lines.get(lineWith(lines, "Outline heading", Side.LEFT)).left;
+        assertNull(heading.text.number(), "its level shows no number");
+        assertEquals("H1", heading.marker);
+        assertEquals("page 1 \u00B7 \u00A7 1.1.", lines.get(lineWith(lines, "Under the detail", Side.LEFT)).left.place,
+                "a heading not numbered, under 1.1.: still in it");
+        assertEquals("page 1", lines.get(lineWith(lines, "Under the outline heading", Side.LEFT)).left.place,
+                "a heading without number at level 1 ends the section");
+        List<String> rows = lines.stream().filter(line -> line.left != null && line.left.columns != null
+                && line.left.marker != null).map(line -> line.left.place).toList();
+        assertEquals(List.of("page 1", "page 2"), rows, "each row its own page");
+    }
+
+    /**
+     * A document whose headings and list are numbered; its last item on page 2, if Word's record of its pages is
+     * there.
+     */
+    private static Document numbered(String last, boolean recorded) {
+        ListItem chapter = new ListItem("1", 0, "decimal", "%1.", Formatting.NONE, "abstract 0", 1, false);
+        ListItem section = new ListItem("1", 1, "decimal", "%1.%2.", Formatting.NONE, "abstract 0", 1, false);
+        ListItem item = new ListItem("2", 0, "lowerLetter", "%1)", Formatting.NONE, "abstract 1", 1, false);
+        return Document.of("numbered", List.of(
+                Paragraph.of("Before any heading"),
+                new Paragraph(null, Formatting.NONE, 1, chapter, false, List.of(Run.of("Scope"))),
+                Paragraph.of("Some words"),
+                new Paragraph(null, Formatting.NONE, 2, section, false, List.of(Run.of("Details"))),
+                new Paragraph(null, Formatting.NONE, 0, item, false, List.of(Run.of("the first item"))),
+                new Paragraph(null, Formatting.NONE, 0, item, false, List.of(Run.of(last)),
+                        recorded ? List.of(0) : List.of())));
     }
 
     /** Pictures: drawn at their size in the document view, a sign in the diff view. */

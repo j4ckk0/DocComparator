@@ -66,6 +66,11 @@ final class LineSide {
     int counterpartLine = -1;
     /** A table cell's own shading, shown where nothing differs (the document view); null for none. */
     Color shading;
+    /**
+     * Where it is in its document, for the status line: its page, its number ("page 3 · § 2.1."), in the document view;
+     * null when nothing says it.
+     */
+    String place;
     private TextBlock link;
     private int height;
     private float[] columnX = new float[0];

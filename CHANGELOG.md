@@ -3,6 +3,18 @@
 What each version brought, newest first. The GitHub Releases carry the same notes with the downloads and their
 checksums.
 
+## Unreleased
+
+- **Where you are, in the document view**: numbered headings show their number ("2.1. Scope"), as Word shows it;
+  before, a heading numbered by its style showed "H1" in place of its number. The status line says where the current
+  line is on each side: the page it begins on, when the document has a record of its pages (a PDF, a document Word
+  laid out), and the numbered heading it is under ("left: page 3 · § 2.1. · b)").
+- **List numbers counted as Word counts them**: over the whole document, whatever is shown; from each level's start
+  (`w:start`, `w:startOverride`); lists of one abstract list on one count; a list linked to a list style; legal levels
+  (`w:isLgl`); the levels above in their own format ("III.a"); a level without number shows none. The document view
+  no longer cuts a long number ("Article 12"). The diff view's list numbers, in its margin, are counted so too.
+- For other programs (`doccomparator-core`): `ListItem.counter()`, `start()` and `legal()`, how Word counts a list.
+
 ## 3.2 — 2026-12-16
 
 - **The program's own icon** in the taskbar and the title bar, in place of Java's: two pages side by side, a line

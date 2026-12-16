@@ -375,10 +375,54 @@ class DocxReaderTest {
         List<Paragraph> paragraphs = paragraphs(document.body());
         assertEquals(List.of(1, 2, 0, 0, 0, 0), paragraphs.stream().map(Paragraph::headingLevel).toList());
         assertEquals("MyTitle", paragraphs.getFirst().styleId());
-        assertEquals(new ListItem("1", 0, "bullet", "•"), paragraphs.get(3).listItem());
-        assertEquals(new ListItem("2", 1, "lowerLetter", "%2)"), paragraphs.get(4).listItem());
+        assertEquals(new ListItem("1", 0, "bullet", "•", Formatting.NONE, "abstract 0", 1, false),
+                paragraphs.get(3).listItem());
+        assertEquals(new ListItem("2", 1, "lowerLetter", "%2)", Formatting.NONE, "abstract 0", 1, false),
+                paragraphs.get(4).listItem(), "its list's count goes on its abstract list's");
         assertNull(paragraphs.get(5).listItem());
         assertNull(paragraphs.getFirst().listItem());
+    }
+
+    /**
+     * How Word counts a list: from its level's start; lists of one abstract list on one count, unless one starts it
+     * again; an abstract list linked to a list style takes that style's list's levels and count; a legal level.
+     */
+    @Test
+    void listsSayHowWordCountsThem() throws IOException {
+        Document document = read(TestDocx.body("""
+                <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>a heading numbered by its style</w:t></w:r></w:p>
+                <w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="2"/></w:numPr></w:pPr><w:r><w:t>another list of the same</w:t></w:r></w:p>
+                <w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="3"/></w:numPr></w:pPr><w:r><w:t>started again</w:t></w:r></w:p>
+                <w:p><w:pPr><w:numPr><w:ilvl w:val="1"/><w:numId w:val="4"/></w:numPr></w:pPr><w:r><w:t>through a list style</w:t></w:r></w:p>
+                """)
+                .wordPart("rIdStyles", "styles", "styles.xml", "w:styles", """
+                        <w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/>
+                          <w:pPr><w:numPr><w:numId w:val="1"/></w:numPr><w:outlineLvl w:val="0"/></w:pPr></w:style>
+                        <w:style w:type="numbering" w:styleId="Outline"><w:name w:val="Outline"/>
+                          <w:pPr><w:numPr><w:numId w:val="1"/></w:numPr></w:pPr></w:style>
+                        """)
+                .wordPart("rIdNumbering", "numbering", "numbering.xml", "w:numbering", """
+                        <w:abstractNum w:abstractNumId="0"><w:styleLink w:val="Outline"/>
+                          <w:lvl w:ilvl="0"><w:start w:val="3"/><w:numFmt w:val="upperRoman"/><w:lvlText w:val="%1."/></w:lvl>
+                          <w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:isLgl/><w:lvlText w:val="%1.%2"/></w:lvl>
+                        </w:abstractNum>
+                        <w:abstractNum w:abstractNumId="1"><w:numStyleLink w:val="Outline"/></w:abstractNum>
+                        <w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>
+                        <w:num w:numId="2"><w:abstractNumId w:val="0"/></w:num>
+                        <w:num w:numId="3"><w:abstractNumId w:val="0"/>
+                          <w:lvlOverride w:ilvl="0"><w:startOverride w:val="7"/></w:lvlOverride>
+                        </w:num>
+                        <w:num w:numId="4"><w:abstractNumId w:val="1"/></w:num>
+                        """));
+
+        List<ListItem> lists = paragraphs(document.body()).stream().map(Paragraph::listItem).toList();
+        assertEquals(new ListItem("1", 0, "upperRoman", "%1.", Formatting.NONE, "abstract 0", 3, false),
+                lists.getFirst(), "from its style; its level starts at 3");
+        assertEquals("abstract 0", lists.get(1).counter(), "the same count");
+        assertEquals("list 3", lists.get(2).counter(), "a count of its own");
+        assertEquals(7, lists.get(2).start());
+        assertEquals(new ListItem("4", 1, "decimal", "%1.%2", Formatting.NONE, "abstract 0", 1, true),
+                lists.get(3), "the levels and the count of the list style's list; legal");
     }
 
     @Test

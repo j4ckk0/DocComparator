@@ -45,7 +45,8 @@ body.
 
 **The document view**: the same comparison, with each paragraph as Word lays it out through its styles. You see
 headings in their font and colour, the redrawn figure framed in red, and the caption in italics. The paragraphs stay
-paired and their differences stay marked.
+paired and their differences stay marked. The status line says where the current line is on each side: its page, and
+in a numbered document the heading it is under.
 
 ![The document view](screenshots/document-view.png)
 
@@ -266,7 +267,12 @@ Windows program wrote). Markdown is compared as the text it is: its marks (`#`, 
   and after, line spacing; a paragraph's and a cell's shading — at a scale that fits a page's width in each side. A
   font the machine has not got is shown in one made to take its place (Carlito for Calibri, Liberation for Arial and
   Times New Roman, on Linux), else in Java's own. Paragraphs stay side by side, paired, their differences marked over
-  their formatting. List items show their numbers and bullets at the start of their line, the text at the list's indent. Where each
+  their formatting. List items and numbered headings show their numbers and bullets at the start of their line, whole,
+  the text at the list's indent; a heading keeps its level (H1) in the margin. The numbers are counted as Word counts
+  them, over the whole document, whatever the view leaves out: from each level's start, a list started again on its
+  own, lists of one abstract list on one count, a list linked to a list style through it, a legal level's upper levels
+  as plain numbers; a level without number shows none; another format than numbers, letters and Roman numbers is
+  shown as numbers. Where each
   page begins is drawn across the page, dashed, numbered on each side: the pages the document asks for ("Page break —
   page 3": a page break in the text, a paragraph's "page break before") and those Word's layout gave it when Word last
   saved it ("Page 3": Word keeps a record of them in the file, `w:lastRenderedPageBreak`; a document Word never laid out
@@ -274,6 +280,9 @@ Windows program wrote). Markdown is compared as the text it is: its marks (`#`, 
   page Word began within a paragraph is shown before the line holding where it began; one begun in a table counts but is
   not shown. What begins in an empty paragraph, left out with the blanks, is shown before the paragraph after it. Word's
   record of its pages is not compared: it is no part of the content, and changes with the printer.
+  The status line says where the current line is on each side ("left: page 3 · § 2.1. · b)"): the page it begins on,
+  when the document has a record of its pages — Word's, or a PDF's: a document Word never laid out, or a text file,
+  has none —, a table's row its own page; the numbered heading it is under, and its own number in a numbered list.
   Pictures are drawn in their line, at the size the document gives them, scaled as the text, no wider than the page;
   one that differs, framed in red; what cannot be drawn — a linked picture, a chart, a diagram, an EMF or WMF picture
   (Word's own vector formats, which the JDK cannot read) — as a frame saying what it is. A picture floating beside the
@@ -540,7 +549,7 @@ module's texts.
 | `doccomparator-core/…/compare/` | `DocumentComparer` (two documents into a `Comparison` of `Pairing`s, each of two `ComparedBlock`s, which `ComparedBlocks` takes from the stories), `Pairer` (step one), `ParagraphComparer` (step two, a `ParagraphDifference`), `TableComparer` and `TableGrid` (tables), `Slot` (two sequences side by side), `EditScript` (Myers' algorithm), `CompareOptions` (the switches), `Aspects` (which switch a property is on), `Differences`, `Phrase` (what a difference says, kept as data: `report` puts it into words) |
 | `doccomparator-core/…/report/` | what a comparison says, in the language in use: `ComparisonWords` (a story's name, where a paragraph is, a difference, any `Phrase`), `PropertyNames` (Word's property names as a reader says them) |
 | `doccomparator-core/…/i18n/` | the languages (see "Languages"): `I18nLanguage`, `I18n`, `I18nTexts` (a jar's texts, as a service); `texts/`, core's own |
-| `doccomparator-ui/…/ui/` | `ComparatorPanel` (the documents, read and compared in the background by `BackgroundWork`; each `Side`'s `SideState`; the sides' heads laid out by `HeadsLayout`), `OptionControls` (the ribbon and the Compare and View menus, kept in step), `DocumentSource` (what a side compares: a file, read by the reader of its extension, text pasted, or a source of a host's own), `DocumentHeader` and `DropHandler` (a side's head, documents and text dropped or pasted), `RecentFiles` (each side's documents last opened), `SearchBar` and `Search` (the words found in both documents), `StatusLine`, `ClipboardMenu` (the right-click menu: copy a line, paste on its side), `ComparisonView` (the two sides, line by line; `LinePainter` draws the lines, `EmptySide` a side waiting for its document), `Lines` (a comparison into lines), `DifferenceMap`, `TextBlock` (a text wrapped, its differences marked; laid out as Word does in the document view), `DocumentLook` (a paragraph's formatting as it applies), `PageMarks` (where pages begin), `ListNumbers` (list items numbered as Word does), `PictureImages` (pictures decoded, bounded), `PictureGraphic`, `FontFamilies`, `FileUris` (files dropped from Linux), `I18nLabels` and `I18nLanguageBox` (labels set again when the language changes; the languages' drop list); the small ones: `Line` and `LineSide` (a line of the view, and each side of it), `Palette` (the colours), `Fonts`, `DocumentOpener`, `RibbonEdge`, `FaintLabel`, `LookLine` |
+| `doccomparator-ui/…/ui/` | `ComparatorPanel` (the documents, read and compared in the background by `BackgroundWork`; each `Side`'s `SideState`; the sides' heads laid out by `HeadsLayout`), `OptionControls` (the ribbon and the Compare and View menus, kept in step), `DocumentSource` (what a side compares: a file, read by the reader of its extension, text pasted, or a source of a host's own), `DocumentHeader` and `DropHandler` (a side's head, documents and text dropped or pasted), `RecentFiles` (each side's documents last opened), `SearchBar` and `Search` (the words found in both documents), `StatusLine`, `ClipboardMenu` (the right-click menu: copy a line, paste on its side), `ComparisonView` (the two sides, line by line; `LinePainter` draws the lines, `EmptySide` a side waiting for its document), `Lines` (a comparison into lines), `DifferenceMap`, `TextBlock` (a text wrapped, its differences marked; laid out as Word does in the document view), `DocumentLook` (a paragraph's formatting as it applies), `PageMarks` (where pages begin, and each paragraph's page), `ListNumbers` (list items numbered as Word does), `ParagraphNumbers` (each side's numbers, counted over its whole document, and where each paragraph is by them), `PictureImages` (pictures decoded, bounded), `PictureGraphic`, `FontFamilies`, `FileUris` (files dropped from Linux), `I18nLabels` and `I18nLanguageBox` (labels set again when the language changes; the languages' drop list); the small ones: `Line` and `LineSide` (a line of the view, and each side of it), `Palette` (the colours), `Fonts`, `DocumentOpener`, `RibbonEdge`, `FaintLabel`, `LookLine` |
 | `doccomparator-ui/…/ui/texts/` | the view's texts |
 | `doccomparator-app/…/` | `Launcher` (the entry point, given two documents or none), `MainWindow` (the window, its menus, its look), `HelpMenu` (the licences and About, read offline), `Settings` (kept beside the program), `Looks` (FlatLaf's looks, light and dark, its native libraries off), `NoNetworkResolver` (see "No network"); `texts/`, the window's texts |
 | `doccomparator-app/src/dist/`, `…/src/assembly/` | the launchers of the distributions, FlatLaf's licence, and what goes in them |

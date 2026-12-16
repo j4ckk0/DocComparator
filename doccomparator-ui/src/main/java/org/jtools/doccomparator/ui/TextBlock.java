@@ -172,7 +172,7 @@ final class TextBlock {
         // a list item's number where its first line starts, the text after it at the indent — Word's tab — or further
         number = null;
         float textAfterNumber = 0;
-        if (laidOut && look.number() != null && !look.runs().isEmpty()) {
+        if (laidOut && look.number() != null && !look.number().isEmpty() && !look.runs().isEmpty()) {
             number = new TextLayout(look.number(), font(look.runs().getFirst(), pixels), context);
             numberX = Math.max(0, left + firstLine);
             float end = numberX + number.getAdvance();

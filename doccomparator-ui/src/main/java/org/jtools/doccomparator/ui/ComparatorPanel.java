@@ -636,6 +636,10 @@ public final class ComparatorPanel extends JPanel {
     private void updatePosition() {
         int[] count = view.differenceCount();
         statusLine.showPosition(count[1], count[0]);
+        int current = view.current();
+        Line line = current < 0 ? null : view.lines().get(current);
+        statusLine.showPlace(line == null || line.left == null ? null : line.left.place,
+                line == null || line.right == null ? null : line.right.place);
         updateActions();
     }
 

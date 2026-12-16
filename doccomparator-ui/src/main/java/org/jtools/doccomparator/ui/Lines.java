@@ -39,7 +39,7 @@ import org.jtools.doccomparator.compare.Slot;
 import org.jtools.doccomparator.compare.TextSpan;
 import org.jtools.doccomparator.compare.StoryComparison;
 import org.jtools.doccomparator.compare.TableComparison;
-import org.jtools.doccomparator.document.ListItem;
+import org.jtools.doccomparator.document.Block;
 import org.jtools.doccomparator.document.Paragraph;
 import org.jtools.doccomparator.document.Picture;
 import org.jtools.doccomparator.document.Run;
@@ -92,11 +92,11 @@ final class Lines {
     private final CompareOptions options;
     /** The document view: each paragraph as its document's styles lay it out; null for the diff view. */
     private final Map<Side, StyleSheet> styles;
-    /** The document view: where pages begin, by paragraph, on each side (PageMarks). */
-    private final Map<Side, Map<Paragraph, List<DocumentLook.PageMark>>> pageMarks = new EnumMap<>(Side.class);
+    /** The document view: where pages begin, on each side (PageMarks); empty for the diff view. */
+    private final Map<Side, PageMarks> pageMarks = new EnumMap<>(Side.class);
     private final List<Line> lines = new ArrayList<>();
-    /** The numbers the lists are at, on each side, counted again in each part. */
-    private final Map<Side, ListNumbers> numbers = new EnumMap<>(Side.class);
+    /** The numbers of the numbered paragraphs, on each side, counted over its whole document. */
+    private final Map<Side, ParagraphNumbers> numbers = new EnumMap<>(Side.class);
 
     private Lines(Fonts fonts, Palette palette, Shown shown, CompareOptions options, Map<Side, StyleSheet> styles) {
         this.fonts = fonts;
@@ -138,6 +138,8 @@ final class Lines {
             lines.pageMarks.put(Side.LEFT, PageMarks.of(comparison.left(), comparison.options().blanks()));
             lines.pageMarks.put(Side.RIGHT, PageMarks.of(comparison.right(), comparison.options().blanks()));
         }
+        lines.numbers.put(Side.LEFT, ParagraphNumbers.of(comparison.left()));
+        lines.numbers.put(Side.RIGHT, ParagraphNumbers.of(comparison.right()));
         lines.addDocument(comparison.documentDifferences());
         for (StoryComparison story : comparison.stories()) {
             lines.addStory(story);
@@ -164,9 +166,6 @@ final class Lines {
         }
         int titleLine = lines.size();
         lines.add(Line.title(ComparisonWords.part(story.part())));
-        for (Side side : Side.values()) {
-            numbers.put(side, new ListNumbers());
-        }
         Map<Integer, Integer> lineOfPairing = new HashMap<>();
         Map<LineSide, Integer> moved = new HashMap<>();
         int r = 0;
@@ -286,9 +285,11 @@ final class Lines {
         }
         ComparedBlock item = side.of(pairing.left(), pairing.right());
         String notes = notes(pairing, side, List.of());
-        return new LineSide(marking, pairing, null,
+        LineSide header = new LineSide(marking, pairing, null,
                 TextBlock.plain(ComparisonWords.location(item, true), fonts.small(), palette.faint, palette),
                 null, columns, notes.isEmpty() ? null : TextBlock.plain(notes, fonts.notes(), palette.faint, palette));
+        header.place = place(side, item.table());
+        return header;
     }
 
     private LineSide tableRow(Pairing pairing, int r, Side side) {
@@ -323,8 +324,15 @@ final class Lines {
         }
         String notes = String.join(BETWEEN_NOTES, rowProperties.stream()
                 .map(d -> ComparisonWords.property(d.property(), side.of(d.left(), d.right()))).toList());
-        return new LineSide(marking, pairing, String.valueOf(number), null, null, columns,
+        LineSide row = new LineSide(marking, pairing, String.valueOf(number), null, null, columns,
                 notes.isEmpty() ? null : TextBlock.plain(notes, fonts.notes(), palette.faint, palette));
+        if (!pageMarks.isEmpty()) {
+            Table shownTable = side.of(pairing.left(), pairing.right()).table();
+            int index = side.of(rowSlot.left(), rowSlot.right());
+            row.place = place(side, shownTable, index < shownTable.rows().size()
+                    ? pageMarks.get(side).page(shownTable.rows().get(index)) : 0);
+        }
+        return row;
     }
 
     /** The columns shown: all; only what is comparable, those with a match on the other side, moved or not. */
@@ -394,16 +402,21 @@ final class Lines {
         boolean heading = item.paragraph().headingLevel() > 0;
         boolean inTable = !item.places().isEmpty() && !item.places().getLast().textBox();
         DocumentLook laidOut = styles == null ? null : DocumentLook.of(styles.get(side), item.paragraph());
-        String marker = inTable ? null : marker(item, numbers.get(side));
+        String mark = inTable ? null : numbers.get(side).mark(item.paragraph());
+        String marker = inTable ? null
+                : heading ? I18n.text("line.heading", item.paragraph().headingLevel())
+                : mark == null ? null : ListNumbers.cut(mark);
         if (laidOut != null && !pageMarks.isEmpty()) {
-            List<DocumentLook.PageMark> pages = pageMarks.get(side).get(item.paragraph());
+            List<DocumentLook.PageMark> pages = pageMarks.get(side).marks(item.paragraph());
             if (pages != null) {
                 laidOut = laidOut.withMarks(pages);
             }
         }
-        if (laidOut != null && item.paragraph().listItem() != null && marker != null) {
-            laidOut = laidOut.withNumber(marker);   // in the text, as Word shows it, not in the margin
-            marker = null;
+        if (laidOut != null && mark != null) {
+            laidOut = laidOut.withNumber(mark);   // in the text, whole, as Word shows it; a heading's level stays
+            if (!heading) {
+                marker = null;
+            }
         }
         TextBlock text = new TextBlock(item.text(), heading && laidOut == null ? fonts.heading() : fonts.text(),
                 palette.text, palette, spans, formatting, I18n.text("line.emptyParagraph"), laidOut)
@@ -411,8 +424,34 @@ final class Lines {
         String location = inTable ? null : ComparisonWords.location(item, false);
         TextBlock caption = location == null ? null : TextBlock.plain(location, fonts.small(), palette.faint, palette);
         String notes = notes(pairing, side, formatting);
-        return new LineSide(marking, inTable ? null : pairing, marker, caption, text, null,
+        LineSide shownSide = new LineSide(marking, inTable ? null : pairing, marker, caption, text, null,
                 notes.isEmpty() ? null : TextBlock.plain(notes, fonts.notes(), palette.faint, palette));
+        if (!inTable) {
+            shownSide.place = place(side, item.paragraph());
+        }
+        return shownSide;
+    }
+
+    /**
+     * The document view: where a paragraph or a table is in its document, for the status line — the page it begins
+     * on, when known, and where it is by the document's numbers ("page 3 · § 2.1. · b)"); null when nothing says it, and
+     * always in the diff view.
+     */
+    private String place(Side side, Block block) {
+        return pageMarks.isEmpty() ? null : place(side, block, pageMarks.get(side).page(block));
+    }
+
+    /** The same, on this page (0 when not known): a row of a table is on its own page, the table's place its own. */
+    private String place(Side side, Block block, int page) {
+        List<String> place = new ArrayList<>();
+        if (page > 0) {
+            place.add(I18n.text("place.page", page));
+        }
+        String numbered = numbers.get(side).place(block);
+        if (numbered != null) {
+            place.add(numbered);
+        }
+        return place.isEmpty() ? null : String.join(ParagraphNumbers.BETWEEN, place);
     }
 
     /** A property of the document, its value on one side. */
@@ -453,14 +492,5 @@ final class Lines {
                     + (formats.size() > LISTED_FORMATTING ? "…" : "")));
         }
         return String.join(BETWEEN_NOTES, notes);
-    }
-
-    /** The heading level ("H2"), or the mark of a list item as Word shows it; null for neither. */
-    private static String marker(ComparedBlock item, ListNumbers numbers) {
-        if (item.paragraph().headingLevel() > 0) {
-            return I18n.text("line.heading", item.paragraph().headingLevel());
-        }
-        ListItem list = item.paragraph().listItem();
-        return list == null ? null : numbers.next(list);
     }
 }

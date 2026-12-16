@@ -27,35 +27,60 @@ import org.jtools.doccomparator.document.ListItem;
 
 /**
  * The marks of a side's list items as Word shows them ("2.1.", "iv)", "•"): each number counted in the order of the
- * side's paragraphs, by list and level; a level begun again under the one above it.
+ * side's paragraphs, by the count its list goes on (ListItem.counter), from its level's start; a level begun again
+ * under the one above it. The levels above a list item show in their own format, as their items did, or as plain
+ * numbers in a legal list.
  */
 final class ListNumbers {
 
     /** The most levels a list has, as Word allows them. */
     private static final int LEVELS = 9;
-    /** The longest mark shown: a level's text longer than that is cut. */
+    /** The longest mark the diff view's margin shows: a longer one is cut. */
     private static final int LONGEST_MARK = 6;
 
-    /** By list, the number each level is at. */
-    private final Map<String, int[]> counters = new HashMap<>();
+    /** Where a count is, at each level: its number, whether it has begun, the format its items showed. */
+    private static final class Count {
+        final int[] numbers = new int[LEVELS];
+        final boolean[] begun = new boolean[LEVELS];
+        final String[] formats = new String[LEVELS];
+    }
 
-    /** The mark of a list item, the next of its list: its level's text ("%1.", "%1.%2") numbered; a bullet as such. */
+    /** By count (ListItem.counter), where it is. */
+    private final Map<String, Count> counts = new HashMap<>();
+
+    /**
+     * The mark of a list item, the next of its count: its level's text ("%1.", "%1.%2") numbered; a bullet as such; a
+     * level shown without a number (format "none") counted, its number left out of the text — which may be empty.
+     */
     String next(ListItem list) {
         String format = list.numberFormat() == null ? "decimal" : list.numberFormat();
         if (format.equals("bullet")) {
             return bullet(list.levelText());
         }
         int level = Math.clamp(list.level(), 0, LEVELS - 1);
-        int[] numbers = counters.computeIfAbsent(list.listId(), _ -> new int[LEVELS]);
-        numbers[level]++;
-        for (int deeper = level + 1; deeper < numbers.length; deeper++) {
-            numbers[deeper] = 0;
+        Count count = counts.computeIfAbsent(list.counter() == null ? list.listId() : list.counter(),
+                _ -> new Count());
+        count.numbers[level] = count.begun[level] ? count.numbers[level] + 1 : list.start();
+        count.begun[level] = true;
+        count.formats[level] = format;
+        for (int deeper = level + 1; deeper < LEVELS; deeper++) {
+            count.begun[deeper] = false;
         }
         String text = list.levelText() == null ? "%" + (level + 1) + "." : list.levelText();
         for (int l = 0; l <= level; l++) {
-            text = text.replace("%" + (l + 1), number(Math.max(1, numbers[l]), l == level ? format : "decimal"));
+            // a level above that has had no item yet: as Word, its first number
+            int n = count.begun[l] ? count.numbers[l] : 1;
+            String shown = l == level ? format
+                    : list.legal() || count.formats[l] == null || count.formats[l].equals("bullet") ? "decimal"
+                    : count.formats[l];
+            text = text.replace("%" + (l + 1), number(n, shown));
         }
-        return text.length() > LONGEST_MARK ? text.substring(0, LONGEST_MARK) : text;
+        return text;
+    }
+
+    /** A mark as the diff view's narrow margin shows it: cut past a few characters. */
+    static String cut(String mark) {
+        return mark.length() > LONGEST_MARK ? mark.substring(0, LONGEST_MARK) : mark;
     }
 
     /**
@@ -79,6 +104,12 @@ final class ListNumbers {
     }
 
     private static String number(int n, String format) {
+        if (format.equals("none")) {
+            return "";
+        }
+        if (n < 1) {
+            return String.valueOf(n);   // a count started at 0: no letter or Roman number for it
+        }
         return switch (format) {
             case "lowerLetter" -> String.valueOf((char) ('a' + (n - 1) % 26));
             case "upperLetter" -> String.valueOf((char) ('A' + (n - 1) % 26));

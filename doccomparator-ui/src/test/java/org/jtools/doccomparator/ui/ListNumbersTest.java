@@ -22,6 +22,7 @@ package org.jtools.doccomparator.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import org.jtools.doccomparator.document.Formatting;
 import org.jtools.doccomparator.document.ListItem;
 import org.junit.jupiter.api.Test;
 
@@ -62,5 +63,27 @@ class ListNumbersTest {
     @Test
     void aLevelWithoutTextIsNumberedAsWordDoesByDefault() {
         assertEquals("1.", new ListNumbers().next(new ListItem("1", 0, null, null)));
+    }
+    @Test
+    void wordsCountingStartsCountsAndLegalLevels() {
+        ListNumbers numbers = new ListNumbers();
+        assertEquals("III.", numbers.next(new ListItem("1", 0, "upperRoman", "%1.", Formatting.NONE, "a", 3, false)),
+                "from its level's start");
+        assertEquals("III.a", numbers.next(new ListItem("1", 1, "lowerLetter", "%1.%2", Formatting.NONE, "a", 1,
+                false)), "the level above in its own format");
+        assertEquals("IV.", numbers.next(new ListItem("2", 0, "upperRoman", "%1.", Formatting.NONE, "a", 1, false)),
+                "another list on the same count goes on");
+        assertEquals("4.1", numbers.next(new ListItem("2", 1, "decimal", "%1.%2", Formatting.NONE, "a", 1, true)),
+                "legal: the level above as a plain number");
+        assertEquals("7.", numbers.next(new ListItem("3", 0, "decimal", "%1.", Formatting.NONE, "b", 7, false)),
+                "a count started again");
+        assertEquals("Article 12", new ListNumbers().next(new ListItem("4", 0, "decimal", "Article %1",
+                Formatting.NONE, "c", 12, false)), "whole");
+        assertEquals("Articl", ListNumbers.cut("Article 12"), "cut, for the diff view's margin");
+        ListNumbers outline = new ListNumbers();
+        assertEquals("", outline.next(new ListItem("5", 0, "none", "%1", Formatting.NONE, "d", 1, false)),
+                "a level without number");
+        assertEquals("1", outline.next(new ListItem("5", 1, "decimal", "%2", Formatting.NONE, "d", 1, false)),
+                "counted under it");
     }
 }

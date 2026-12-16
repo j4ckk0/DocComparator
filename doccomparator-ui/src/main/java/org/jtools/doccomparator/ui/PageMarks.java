@@ -43,28 +43,55 @@ import org.jtools.doccomparator.i18n.I18n;
  * but not counted as a page: it may go on on the same one; Word's record, after it, says if it did not. A page begun in
  * a table counts, but is not shown: a table's cells are not laid out as paragraphs. With the blanks left out, an empty
  * paragraph is not shown: what begins in it, or after it, is said before the paragraph after it.
+ *
+ * <p>And the page each paragraph and table begins on, as the place the status line says; known only when the document
+ * has a record of its pages — Word's layout, or a PDF's —: the breaks it asks for alone do not say where its other
+ * pages begin.
  */
 final class PageMarks {
 
     private final StyleSheet styles;
     private final boolean blanks;
     private final Map<Paragraph, List<PageMark>> marks = new IdentityHashMap<>();
+    private final Map<Block, Integer> pages = new IdentityHashMap<>();
     private final List<PageMark> pending = new ArrayList<>();
     private int page = 1;
     private boolean begun;
+    /** Whether the document has a record of where its pages begin (Paragraph.pageStarts). */
+    private boolean recorded;
 
     private PageMarks(StyleSheet styles, boolean blanks) {
         this.styles = styles;
         this.blanks = blanks;
     }
 
-    /**
-     * The marks of a document's body, by paragraph; with the blanks compared or not (empty paragraphs shown or not).
-     */
-    static Map<Paragraph, List<PageMark>> of(Document document, boolean blanks) {
+    /** The pages of a document's body; with the blanks compared or not (empty paragraphs shown or not). */
+    static PageMarks of(Document document, boolean blanks) {
         PageMarks pages = new PageMarks(document.styles(), blanks);
         pages.walk(document.body().blocks(), true);
-        return pages.marks;
+        return pages;
+    }
+
+    /** The marks, by paragraph. */
+    List<PageMark> marks(Paragraph paragraph) {
+        return marks.get(paragraph);
+    }
+
+    /** The page a paragraph or a table of the body begins on; 0 when not known. */
+    int page(Block block) {
+        return recorded ? pages.getOrDefault(block, 0) : 0;
+    }
+
+    /** The page a row of a table of the body begins on, its first paragraph's; 0 when not known. */
+    int page(Table.Row row) {
+        for (Table.Cell cell : row.cells()) {
+            for (Block block : cell.blocks()) {
+                if (block instanceof Paragraph paragraph) {
+                    return page(paragraph);
+                }
+            }
+        }
+        return 0;
     }
 
     private void walk(List<Block> blocks, boolean shown) {
@@ -72,6 +99,7 @@ final class PageMarks {
             switch (block) {
                 case Paragraph paragraph -> paragraph(paragraph, shown);
                 case Table table -> {
+                    pages.put(table, page);
                     for (Table.Row row : table.rows()) {
                         for (Table.Cell cell : row.cells()) {
                             walk(cell.blocks(), false);
@@ -103,6 +131,8 @@ final class PageMarks {
             starts.add(new Start(i + 1, true));
         }
         starts.sort(Comparator.comparingInt(Start::offset));
+        recorded |= !paragraph.pageStarts().isEmpty();
+        pages.put(paragraph, page + (int) starts.stream().filter(start -> start.offset() == 0).count());
         List<PageMark> own = new ArrayList<>();
         for (Start start : starts) {
             page++;

@@ -227,10 +227,8 @@ final class StoryReader {
         if (listId == null || listId.equals("0")) {
             return null;
         }
-        int ilvl = Numbering.parseLevel(level);
-        Numbering.Level shown = numbering.level(listId, ilvl);
-        return shown == null ? new ListItem(listId, ilvl, null, null)
-                : new ListItem(listId, ilvl, shown.format(), shown.text(), shown.paragraph());
+        return numbering.item(listId, Numbering.parseLevel(level),
+                style -> styles.inheritedParagraphProperty(style, "numPr.numId"));
     }
 
     /** What a paragraph holds besides its properties: runs, and what wraps runs. */

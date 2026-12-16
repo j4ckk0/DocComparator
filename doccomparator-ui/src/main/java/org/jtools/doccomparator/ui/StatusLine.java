@@ -25,6 +25,8 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.Graphics;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.JLabel;
@@ -32,13 +34,17 @@ import javax.swing.JPanel;
 import org.jtools.doccomparator.i18n.I18n;
 
 /**
- * The status line, under the sides: what the comparison says, on the left; on the right, the current difference and
- * the legend of the colours.
+ * The status line, under the sides: what the comparison says, on the left; on the right, where the current line is in
+ * each document, the current difference and the legend of the colours.
  */
 final class StatusLine extends JPanel {
 
+    /** Between the places of the two sides. */
+    private static final String BETWEEN_SIDES = "   |   ";
+
     private final JLabel status = new JLabel(" ");
     private final JLabel position = new JLabel(" ");
+    private final JLabel place = new JLabel(" ");
 
     /** The status line, its legend's labels bound with these. */
     StatusLine(I18nLabels labels) {
@@ -48,6 +54,7 @@ final class StatusLine extends JPanel {
         left.add(status);
         add(left, BorderLayout.CENTER);
         JPanel legend = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        legend.add(place);
         legend.add(position);
         legend.add(labels.text(legend(Palette.CHANGED_MARK), "legend.changed"));
         legend.add(labels.text(legend(Palette.ORPHAN_MARK), "legend.orphan"));
@@ -64,6 +71,18 @@ final class StatusLine extends JPanel {
     /** Which difference is the current one, from 1, of how many; nothing when it is none of them (0). */
     void showPosition(int current, int count) {
         position.setText(current == 0 ? " " : I18n.text("status.position", current, count));
+    }
+
+    /** Where the current line is on each side ("page 3 · § 2.1."), null where it does not say; nothing for neither. */
+    void showPlace(String left, String right) {
+        List<String> said = new ArrayList<>();
+        if (left != null) {
+            said.add(I18n.text("status.place.left", left));
+        }
+        if (right != null) {
+            said.add(I18n.text("status.place.right", right));
+        }
+        place.setText(said.isEmpty() ? " " : String.join(BETWEEN_SIDES, said));
     }
 
     private static JLabel legend(Color color) {
