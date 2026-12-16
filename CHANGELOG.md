@@ -3,7 +3,7 @@
 What each version brought, newest first. The GitHub Releases carry the same notes with the downloads and their
 checksums.
 
-## Unreleased
+## 3.2 — 2026-12-16
 
 - **The program's own icon** in the taskbar and the title bar, in place of Java's: two pages side by side, a line
   taken out of one and put into the other, drawn at each size a desktop asks for.
