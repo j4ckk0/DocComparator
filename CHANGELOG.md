@@ -3,7 +3,7 @@
 What each version brought, newest first. The GitHub Releases carry the same notes with the downloads and their
 checksums.
 
-## Unreleased
+## 3.3 — 2026-12-16
 
 - **Where you are, in the document view**: numbered headings show their number ("2.1. Scope"), as Word shows it;
   before, a heading numbered by its style showed "H1" in place of its number. The status line says where the current
