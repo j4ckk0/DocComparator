@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Writes the sample workbooks of samples/, to try DocComparator's comparison of Excel workbooks on (README, "Samples"):
+Writes the sample workbooks of samples/, to try DocComparator's comparison of Excel workbooks on (docs/DEVELOPING.md, "Samples"):
 
   budget-revA.xlsx   a workshop budget: a merged title, a shaded header, costs (#,##0.00), their shares (0.0%, as
                      formulas), order dates, a total (SUM), and a second sheet, the steps of a planning

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Writes the sample documents of samples/, to try DocComparator on (README, "Samples"):
+Writes the sample documents of samples/, to try DocComparator on (docs/DEVELOPING.md, "Samples"):
 
   procedure-revA.docx      the reference: a maintenance procedure, revision A (Safety on a new page, a page break
                            before Records)

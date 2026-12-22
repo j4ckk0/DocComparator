@@ -42,6 +42,15 @@
   </files>
 
   <fileSets>
+    <!-- the manual and what the README links to, to be read offline -->
+    <fileSet>
+      <directory>../docs</directory>
+      <outputDirectory>docs</outputDirectory>
+      <includes>
+        <include>*.md</include>
+      </includes>
+      <lineEnding>crlf</lineEnding>
+    </fileSet>
     <!-- Java's AOT cache of the program, when it could be made (see pom.xml, profile dist) -->
     <fileSet>
       <directory>${project.build.directory}</directory>

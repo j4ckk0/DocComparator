@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Writes the sample PDFs of samples/, to try DocComparator's comparison of PDFs on (README, "Samples"):
+Writes the sample PDFs of samples/, to try DocComparator's comparison of PDFs on (docs/DEVELOPING.md, "Samples"):
 
   procedure-revA.pdf   procedure-revA.docx printed to PDF
   procedure-revB.pdf   procedure-revB.docx printed to PDF: the same changes to find as between the two documents,

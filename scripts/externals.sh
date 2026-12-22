@@ -21,7 +21,7 @@ missing_externals() {
 
 missing=$(missing_externals)
 if [ -n "$missing" ]; then
-  echo "external/ is not set up: missing$missing (scripts/setup.sh deploys them, see README: Externals)" >&2
+  echo "external/ is not set up: missing$missing (scripts/setup.sh deploys them, see docs/DEVELOPING.md: Externals)" >&2
   if [ -t 0 ] && [ -t 2 ]; then
     read -r -p "Run scripts/setup.sh now? [Y/n] " answer
     case "$answer" in ''|[Yy]*) scripts/setup.sh ;; *) exit 1 ;; esac

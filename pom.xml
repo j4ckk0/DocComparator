@@ -51,7 +51,7 @@
     <url>https://github.com/j4ckk0/DocComparator/issues</url>
   </issueManagement>
 
-  <!-- Built in this order, each a jar and a Java module: the comparison, its view, the program (README, "Layout");
+  <!-- Built in this order, each a jar and a Java module: the comparison, its view, the program (docs/DEVELOPING.md, "Layout");
        then the examples, programs showing a developer how the libraries are used, built with the rest so they never
        go stale, and never published. -->
   <modules>

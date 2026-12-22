@@ -11,7 +11,7 @@ rem
 set "EXT=%CD%\external"
 call :missing
 if defined MISSING (
-  echo external\ is not set up: missing%MISSING% ^(scripts\setup.bat deploys them, see README: Externals^) >&2
+  echo external\ is not set up: missing%MISSING% ^(scripts\setup.bat deploys them, see docs/DEVELOPING.md: Externals^) >&2
   choice /c YN /n /t 30 /d N /m "Run scripts\setup.bat now? [Y/N] "
   if errorlevel 2 exit /b 1
   call "%~dp0setup.bat" || exit /b 1
