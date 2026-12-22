@@ -127,7 +127,7 @@ class SearchBarTest {
     @Test
     void aPlaceKnowsHowFarDownItsLineItIs() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
-            String paragraph = "word ".repeat(400) + "needle";
+            String paragraph = "word ".repeat(800) + "needle";
             ComparatorPanel panel = shown("start " + paragraph, "start " + paragraph);
             JScrollPane scroll = find(panel, JScrollPane.class);
             scroll.setSize(500, 300);
