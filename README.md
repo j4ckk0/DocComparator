@@ -43,10 +43,10 @@ body.
 
 ![The diff view](screenshots/diff-view.png)
 
-**The document view**: the same comparison, with each paragraph as Word lays it out through its styles. You see
-headings in their font and colour, the redrawn figure framed in red, and the caption in italics. The paragraphs stay
-paired and their differences stay marked. The status line says where the current line is on each side: its page, and
-in a numbered document the heading it is under.
+**The document view**, the one the program opens in: the same comparison, with each paragraph as Word lays it out
+through its styles. You see headings in their font and colour, the redrawn figure framed in red, and the caption in
+italics. The paragraphs stay paired and their differences stay marked. The status line says where the current line is
+on each side: its page, and in a numbered document the heading it is under.
 
 ![The document view](screenshots/document-view.png)
 

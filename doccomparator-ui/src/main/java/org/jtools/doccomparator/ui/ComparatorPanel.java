@@ -549,9 +549,9 @@ public final class ComparatorPanel extends JPanel {
         heads.forEach((side, head) -> head.setChosen(side == view.chosenSide()));
     }
 
-    /** No document open: the two empty sides, in the colours of the look in use. */
+    /** No document open: the two empty sides, in the colours of the look in use whatever the view, no page being shown. */
     private void showEmptyView() {
-        view.setLines(List.of(), -1, Palette.of(controls.shown().documentView()));
+        view.setLines(List.of(), -1, Palette.of(false));
     }
 
     /** While a side has no document: what goes there, and how to open it; the side opened, its document's name. */

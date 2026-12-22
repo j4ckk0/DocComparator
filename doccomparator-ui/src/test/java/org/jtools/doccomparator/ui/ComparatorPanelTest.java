@@ -160,7 +160,7 @@ class ComparatorPanelTest {
         }
     }
 
-    /** A dark look: the diff view in dark colours; the document view on its white page still. */
+    /** A dark look: the document view, the one shown first, on its white page still; the diff view in dark colours. */
     @Test
     void aDarkLookDarkensTheDiffViewNotThePage() throws Exception {
         LookAndFeel before = UIManager.getLookAndFeel();
@@ -176,14 +176,13 @@ class ComparatorPanelTest {
                     throw new IllegalStateException(e);
                 }
                 ComparisonView view = (ComparisonView) find(panel, ComparisonView.class);
-                assertTrue(view.palette().dark, "the diff view, dark");
-                buttons(panel);   // the panel made, its parts there
+                assertFalse(view.palette().dark, "the document view, shown first: a white page");
                 for (Component radio : radios(panel)) {
-                    if (radio instanceof JRadioButton button && button.getText().equals("Document")) {
+                    if (radio instanceof JRadioButton button && button.getText().equals("Diff")) {
                         button.doClick();
                     }
                 }
-                assertFalse(view.palette().dark, "the document view: a white page");
+                assertTrue(view.palette().dark, "the diff view, dark");
             });
         } finally {
             UIManager.setLookAndFeel(before);

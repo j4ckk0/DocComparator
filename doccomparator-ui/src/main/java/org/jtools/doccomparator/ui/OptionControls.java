@@ -82,7 +82,8 @@ final class OptionControls {
     private final Runnable optionsChanged;
     private final Consumer<Boolean> shownChanged;
     private CompareOptions options = CompareOptions.DEFAULT;
-    private Lines.Shown shown = Lines.Shown.ALL;
+    /** Every line, in the document view, until chosen otherwise. */
+    private Lines.Shown shown = Lines.Shown.ALL.withDocumentView(true);
     private final Map<Aspect, List<AbstractButton>> aspectButtons = new EnumMap<>(Aspect.class);
     private final List<AbstractButton> viewButtons = new ArrayList<>();
     /** While the buttons are set to the options: their changes are not choices. */
