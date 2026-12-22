@@ -3,7 +3,7 @@
 What each version brought, newest first. The GitHub Releases carry the same notes with the downloads and their
 checksums.
 
-## Unreleased
+## 3.4 — 2026-12-22
 
 - **The document view is the default**: a comparison opens in it; the diff view is one click away, in the ribbon or the
   *View* menu.
