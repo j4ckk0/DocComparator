@@ -7,6 +7,10 @@ checksums.
 
 - **The document view is the default**: a comparison opens in it; the diff view is one click away, in the ribbon or the
   *View* menu.
+- **Text selected as in a text editor**: drag over a side's text, in either view, through paragraphs and table cells,
+  and copy it (Ctrl+C, or *Copy* in the right-click menu). A double click selects a word, a triple click the paragraph
+  or the cell, Shift+click goes on to there, Ctrl+A takes all the text shown on the side clicked. A click on a moved
+  paragraph still goes to its match, now as the button is released.
 
 ## 3.3 — 2026-12-16
 

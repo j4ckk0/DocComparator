@@ -95,6 +95,10 @@ final class TextBlock {
     /** The place found the search is at, its index in found; -1 when it is in another text. */
     private int foundCurrent = -1;
 
+    /** What is selected of the text: its first character and the one after its last, the same for nothing. */
+    private int selectedStart;
+    private int selectedEnd;
+
     /** A text and its differences; placeholder: what is shown, faint, for an empty text. */
     TextBlock(String text, Font font, Color color, Palette palette, List<TextSpan> spans, List<FormatSpan> formatting,
               String placeholder) {
@@ -289,6 +293,33 @@ final class TextBlock {
         return found;
     }
 
+    /** Shows this part of its text as selected; none from a place to itself. */
+    void showSelected(int start, int end) {
+        selectedStart = start;
+        selectedEnd = end;
+    }
+
+    /** The place in the text nearest to this point, relative to the block: its end, below its last line. */
+    int offsetAt(float x, float y) {
+        if (text.isEmpty() || layouts.isEmpty()) {
+            return 0;
+        }
+        int line = layouts.size() - 1;
+        TextLayout last = layouts.get(line);
+        if (y >= tops.get(line) + last.getAscent() + last.getDescent() + last.getLeading()) {
+            return text.length();
+        }
+        while (line > 0 && y < tops.get(line)) {
+            line--;
+        }
+        TextLayout layout = layouts.get(line);
+        int start = starts.get(line);
+        int end = start + layout.getCharacterCount();
+        int offset = start + layout.hitTestChar(x - xs.get(line), 0).getInsertionIndex();
+        // past the end of a line a break ends: before the break, not at the start of the next line
+        return offset == end && isBreak(text.charAt(end - 1)) ? end - 1 : offset;
+    }
+
     /** Where the line holding this character starts, from the block's top, once laid out: to scroll to it. */
     float lineTop(int offset) {
         for (int i = layouts.size() - 1; i >= 0; i--) {
@@ -340,6 +371,7 @@ final class TextBlock {
                 paintHighlights(g, layout, start, end, lineX, baseline);
                 paintBehind(g, layout, start, end, lineX, baseline);
                 paintFound(g, layout, start, end, lineX, baseline);
+                paintSelected(g, layout, start, end, lineX, baseline);
             }
             g.setColor(text.isEmpty() ? palette.faint : color);
             layout.draw(g, lineX, baseline);
@@ -391,6 +423,15 @@ final class TextBlock {
                 g.fill(at.createTransformedShape(layout.getLogicalHighlightShape(Math.max(place[0], start) - start,
                         Math.min(place[1], end) - start)));
             }
+        }
+    }
+
+    private void paintSelected(Graphics2D g, TextLayout layout, int start, int end, float x, float baseline) {
+        if (selectedStart < selectedEnd && selectedStart < end && selectedEnd > start) {
+            g.setColor(look == null ? palette.selected : Palette.translucent(palette.selected));
+            g.fill(AffineTransform.getTranslateInstance(x, baseline).createTransformedShape(
+                    layout.getLogicalHighlightShape(Math.max(selectedStart, start) - start,
+                            Math.min(selectedEnd, end) - start)));
         }
     }
 

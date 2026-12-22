@@ -105,6 +105,11 @@ public final class ComparatorPanel extends JPanel {
     private final Action openRight = action("action.openRight", "action.openRight.tip",
             KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
             () -> choose(Side.RIGHT));
+    private final Action copy = action("action.copy", "action.copy.tip",
+            KeyStroke.getKeyStroke(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK),
+            () -> ClipboardMenu.put(view.selectedText()));
+    private final Action selectAll = action("action.selectAll", "action.selectAll.tip",
+            KeyStroke.getKeyStroke(KeyEvent.VK_A, InputEvent.CTRL_DOWN_MASK), view::selectAll);
     private final Action pasteHere = action("action.pasteHere", "action.pasteHere.tip",
             KeyStroke.getKeyStroke(KeyEvent.VK_V, InputEvent.CTRL_DOWN_MASK), () -> paste(view.chosenSide()));
     private final Action pasteLeft = action("action.pasteLeft", "action.pasteLeft.tip", null, () -> paste(Side.LEFT));
@@ -193,7 +198,7 @@ public final class ComparatorPanel extends JPanel {
         view.addPropertyChangeListener(ComparisonView.CURRENT_LINE, _ -> updatePosition());
         view.addPropertyChangeListener(ComparisonView.CHOSEN_SIDE, _ -> showChosenSide());
         showChosenSide();
-        view.setComponentPopupMenu(new ClipboardMenu(view, pasteHere, labels));
+        view.setComponentPopupMenu(new ClipboardMenu(view, copy, selectAll, pasteHere, labels));
         TransferHandler drop = new DropHandler(opener, this, null);
         view.setTransferHandler(drop);
         setTransferHandler(drop);
@@ -203,6 +208,14 @@ public final class ComparatorPanel extends JPanel {
             getInputMap(WHEN_IN_FOCUSED_WINDOW).put(key, action);
             getActionMap().put(action, action);
         }
+        for (Action action : List.of(copy, selectAll)) {   // the documents' only: a field typed in has its own
+            view.getInputMap().put((KeyStroke) action.getValue(Action.ACCELERATOR_KEY), action);
+            view.getActionMap().put(action, action);
+        }
+        copy.setEnabled(false);
+        view.addPropertyChangeListener(ComparisonView.TEXT_SELECTED, e -> copy.setEnabled((boolean) e.getNewValue()));
+        view.addPropertyChangeListener(ComparisonView.LINES, _ -> selectAll.setEnabled(!view.lines().isEmpty()));
+        selectAll.setEnabled(false);
         showEmptyView();
         updateActions();
     }

@@ -22,6 +22,7 @@ package org.jtools.doccomparator.ui;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.Point;
 import java.awt.font.FontRenderContext;
 import java.util.List;
 import org.jtools.doccomparator.compare.Pairing;
@@ -146,6 +147,35 @@ final class LineSide {
             }
         }
         return gridHeight;
+    }
+
+    /**
+     * Whether it shows the document's own text, a paragraph or a table's row; not a property of the document, nor the
+     * line naming a table's columns, which has no row number.
+     */
+    boolean holdsDocumentText() {
+        return columns == null ? pairing != null : marker != null;
+    }
+
+    /** The column at this distance from where the side's text starts, or the nearest one. */
+    int columnAt(int x) {
+        for (int c = columns.size() - 1; c > 0; c--) {
+            if (x >= columnX[c]) {
+                return c;
+            }
+        }
+        return 0;
+    }
+
+    /** Where its text is drawn, or that cell's of a row: from the side's top, and from where its text starts across. */
+    Point textOrigin(int cell) {
+        int top = PADDING + (caption == null ? 0 : caption.height() + GAP);
+        if (columns == null) {
+            return new Point(0, top);
+        }
+        LineSide column = columns.get(cell);
+        Point inCell = column == null ? new Point() : column.textOrigin(0);
+        return new Point(Math.round(columnX[cell]) + PADDING + inCell.x, top + inCell.y);
     }
 
     int height() {

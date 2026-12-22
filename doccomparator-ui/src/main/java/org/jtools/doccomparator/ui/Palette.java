@@ -72,6 +72,8 @@ final class Palette {
     /** Behind the words the search finds: each place, and the one gone to. */
     final Color found;
     final Color foundCurrent;
+    /** Behind the text selected. */
+    final Color selected;
 
     private Palette(boolean dark) {
         this.dark = dark;
@@ -98,6 +100,7 @@ final class Palette {
         formattingMark = dark ? new Color(0xC77DFF) : new Color(0x9B30D9);
         found = dark ? new Color(0x6B5A12) : new Color(0xFFE45C);
         foundCurrent = dark ? new Color(0xB8601A) : new Color(0xFF9A3C);
+        selected = dark ? new Color(0x2F5FA8) : new Color(0x9CC4FA);
     }
 
     /** The palette of a view: dark in a dark look, unless it is the document view, a white page. */

@@ -28,20 +28,22 @@ import javax.swing.Action;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
-import org.jtools.doccomparator.document.Picture;
-import org.jtools.doccomparator.i18n.I18n;
 
 /**
- * The view's right-click menu: a side's text of the line clicked, copied; what is copied, pasted on the side clicked.
+ * The view's right-click menu: the text selected copied, or all of a side's selected; a side's text of the line
+ * clicked, copied; what is copied, pasted on the side clicked.
  * A right click makes its line current, and its side the one pasted on.
  */
 final class ClipboardMenu extends JPopupMenu {
 
     private final ComparisonView view;
 
-    /** The menu of this view, pasting with this action; its labels bound with these. */
-    ClipboardMenu(ComparisonView view, Action paste, I18nLabels labels) {
+    /** The menu of this view, copying, selecting all and pasting with these actions; its labels bound with these. */
+    ClipboardMenu(ComparisonView view, Action copy, Action selectAll, Action paste, I18nLabels labels) {
         this.view = view;
+        add(new JMenuItem(copy));
+        add(new JMenuItem(selectAll));
+        addSeparator();
         JMenuItem copyLeft = labels.text(new JMenuItem(), "copy.left");
         copyLeft.addActionListener(_ -> copy(Side.LEFT));
         JMenuItem copyRight = labels.text(new JMenuItem(), "copy.right");
@@ -84,7 +86,11 @@ final class ClipboardMenu extends JPopupMenu {
         } else {
             text.append(side.text.text());
         }
-        String copied = text.toString().replace(String.valueOf(Picture.IN_TEXT), I18n.text("copy.picture"));
-        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(copied), null);
+        put(TextSelection.asCopied(text.toString()));
+    }
+
+    /** Puts a text in the clipboard. */
+    static void put(String text) {
+        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
     }
 }

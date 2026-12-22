@@ -20,10 +20,12 @@ package org.jtools.doccomparator.ui;
  * #L%
  */
 
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
@@ -37,6 +39,7 @@ import javax.swing.JComponent;
 import javax.swing.JViewport;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import org.jtools.doccomparator.compare.PropertyDifference;
 import org.jtools.doccomparator.i18n.I18n;
@@ -46,8 +49,9 @@ import org.jtools.doccomparator.report.ComparisonWords;
  * The two documents side by side, line by line: each line as high as its taller side, so that what goes together
  * stays together whatever the scrolling. Draws only the lines in sight, laid out again when the width changes.
  *
- * <p>A gutter between the sides says how each line compares; a click on a moved paragraph goes to its match. The
- * current line, the one the previous and next differences start from, is framed.
+ * <p>A gutter between the sides says how each line compares; a click on a moved paragraph goes to its match. A side's
+ * text is selected with the mouse as in a text editor (TextSelection). The current line, the one the previous and
+ * next differences start from, is framed.
  */
 final class ComparisonView extends JComponent implements Scrollable {
 
@@ -55,12 +59,16 @@ final class ComparisonView extends JComponent implements Scrollable {
     static final String LINES = "lines";
     /** Told when another side is clicked: the one text pasted goes to (chosenSide). */
     static final String CHOSEN_SIDE = "chosenSide";
+    /** Told when text is selected (true) or none is any more. */
+    static final String TEXT_SELECTED = "textSelected";
 
     static final int GUTTER = 26;
     /** Between a side's edge and its text: room for a heading's level, a list's mark. */
     static final int MARGIN = 28;
     private static final int RIGHT_PADDING = 8;
     private static final int TITLE_HEIGHT = 26;
+    /** How far the mouse moves, pressed, before it selects: less is a click. */
+    private static final int DRAG_THRESHOLD = 4;
     /** The width of a page's text, in pixels at a scale of 1: A4, 21 cm, less an inch on each side. */
     private static final float PAGE_TEXT_WIDTH = 9026 / 15f;
 
@@ -76,6 +84,14 @@ final class ComparisonView extends JComponent implements Scrollable {
     private int current = -1;
     /** The side last clicked, where text pasted goes: the left until one is. */
     private Side chosen = Side.LEFT;
+    private final TextSelection selection = new TextSelection();
+    /** Whether text was selected when last told (TEXT_SELECTED). */
+    private boolean textSelected;
+    /** Where the mouse was pressed to select from; null when it was not, or not on a side's lines. */
+    private Point pressed;
+    private boolean dragging;
+    /** The last click went to a moved paragraph's match: a click following it is not a double click on a word. */
+    private boolean jumped;
 
     ComparisonView() {
         fonts = lookFonts();
@@ -95,8 +111,26 @@ final class ComparisonView extends JComponent implements Scrollable {
                 }
                 clicked(e);
             }
+
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                dragged(e);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                released(e);
+            }
+
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                setCursor(Cursor.getPredefinedCursor(overText(e.getPoint()) ? Cursor.TEXT_CURSOR
+                        : Cursor.DEFAULT_CURSOR));
+            }
         };
         addMouseListener(mouse);
+        addMouseMotionListener(mouse);
+        setAutoscrolls(true);   // a selection dragged out of sight goes on, the view scrolling
     }
 
     Fonts fonts() {
@@ -126,6 +160,9 @@ final class ComparisonView extends JComponent implements Scrollable {
     void setLines(List<Line> lines, int current, Palette palette) {
         List<Line> old = this.lines;
         this.lines = List.copyOf(lines);
+        selection.setLines(this.lines);
+        pressed = null;
+        selectionChanged();
         this.palette = palette;
         setBackground(palette.background);
         this.current = Math.min(current, lines.size() - 1);
@@ -401,12 +438,93 @@ final class ComparisonView extends JComponent implements Scrollable {
         if (index < 0 || onWaitingSide(e.getX())) {
             return;
         }
-        LineSide side = sideAt(lines.get(index), e.getX());
-        if (side != null && side.moved() && !e.isPopupTrigger() && e.getButton() == MouseEvent.BUTTON1) {
-            setCurrent(side.counterpartLine, true);
-        } else {
-            setCurrent(index, false);
+        setCurrent(index, false);
+        if (SwingUtilities.isLeftMouseButton(e) && !e.isPopupTrigger()) {
+            select(e, index);
         }
+    }
+
+    /** Pressed on a line: a selection starts there, or goes on to there with Shift; a word, a paragraph, clicked. */
+    private void select(MouseEvent e, int index) {
+        int clicks = jumped ? 1 : e.getClickCount();
+        jumped = false;
+        dragging = false;
+        pressed = null;
+        if (sideAt(lines.get(index), e.getX()) == null) {
+            selection.clear();
+        } else {
+            pressed = e.getPoint();
+            TextSelection.Place place = placeAt(e.getPoint());
+            if (e.isShiftDown() && selection.startedOn(chosen)) {
+                selection.extendTo(place);
+            } else if (clicks == 2) {
+                selection.selectWord(chosen, place);
+            } else if (clicks > 2) {
+                selection.selectParagraph(chosen, place);
+            } else {
+                selection.start(chosen, place);
+            }
+        }
+        selectionChanged();
+    }
+
+    private void dragged(MouseEvent e) {
+        if (pressed == null || !SwingUtilities.isLeftMouseButton(e)
+                || !dragging && pressed.distance(e.getPoint()) < DRAG_THRESHOLD) {
+            return;
+        }
+        dragging = true;
+        selection.extendTo(placeAt(e.getPoint()));
+        scrollRectToVisible(new Rectangle(0, e.getY(), 1, 1));
+        selectionChanged();
+    }
+
+    /** A click on a moved paragraph, nothing selected by it: to its match. */
+    private void released(MouseEvent e) {
+        if (pressed == null || !SwingUtilities.isLeftMouseButton(e)) {
+            return;
+        }
+        LineSide side = sideAt(lines.get(lineAt(pressed.y)), pressed.x);
+        pressed = null;
+        if (!dragging && selection.isEmpty() && side.moved()) {
+            jumped = true;
+            setCurrent(side.counterpartLine, true);
+        }
+    }
+
+    private boolean overText(Point at) {
+        int index = lineAt(at.y);
+        if (index < 0 || onWaitingSide(at.x)) {
+            return false;
+        }
+        LineSide side = sideAt(lines.get(index), at.x);
+        return side != null && side.holdsDocumentText();
+    }
+
+    /** The place in the chosen side's text nearest to this point of the view, wherever it is. */
+    private TextSelection.Place placeAt(Point at) {
+        int index = at.y < 0 ? -1 : at.y >= totalHeight ? lines.size() : lineAt(at.y);
+        int top = index < 0 || index >= lines.size() ? 0 : lines.get(index).top;
+        int left = chosen.of(0, columnWidth(getWidth()) + GUTTER) + MARGIN;
+        return selection.placeAt(chosen, index, new Point(at.x - left, at.y - top));
+    }
+
+    /** Selects all the text shown on the chosen side. */
+    void selectAll() {
+        selection.selectAll(chosen);
+        selectionChanged();
+    }
+
+    /** The text selected, as copied; empty when none is. */
+    String selectedText() {
+        return selection.text();
+    }
+
+    private void selectionChanged() {
+        boolean before = textSelected;
+        textSelected = !selection.isEmpty();
+        repaint();
+        firePropertyChange(TEXT_SELECTED, before, textSelected);
     }
 
     @Override
