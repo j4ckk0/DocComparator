@@ -44,7 +44,7 @@ From Maven Central (see [PUBLISHING.md](../PUBLISHING.md)), with Maven:
 <dependency>
   <groupId>org.jtools</groupId>
   <artifactId>doccomparator-core</artifactId>   <!-- or doccomparator-ui, which brings core -->
-  <version>3.0</version>
+  <version>3.5</version>
 </dependency>
 ```
 

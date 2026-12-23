@@ -2,7 +2,8 @@
 
 The licence the program is published under, and how it reaches Maven Central — the parent and three jars under
 `org.jtools` —, the same way as the other jtools projects (XsdViewer). **On Maven Central since 3.0** (6 November
-2026), its first version there: <https://central.sonatype.com/namespace/org.jtools>.
+2026), its first version there; the latest is 3.5 (23 December 2026):
+<https://central.sonatype.com/namespace/org.jtools>.
 
 ## 1. The licence
 
