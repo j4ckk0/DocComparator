@@ -118,7 +118,7 @@ out and drawn —: no split.
 - **`docs/DEVELOPING.md`**: its Layout has no `AppIcon`, `WordProperties`, `Vocabulary`, `Token` or `PdfObjects`, nor
   `scripts/annotate-screenshots.py`; its two 'see "No network"' name no section of that page. Three messages in code
   send to the README's "No network", now a summary: `docs/NO-NETWORK.md` has the detail (`pom.xml`'s dependency check,
-  two assertions of `NoNetworkTest`).
+  two assertions of `NoNetworkTest`). Done, all of it.
 - **`NOTICE`** does not record Noto Sans, which the README's labels are drawn in (SIL Open Font License 1.1; no font file
   is in the project): an entry beside the samples' Noto Serif. Done.
 - **Seen and left**: `ComparisonView` (598 lines) is the view and its mouse, which share its layout;

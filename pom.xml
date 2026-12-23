@@ -206,7 +206,7 @@
                     <!-- read by NoNetworkTest, this version only -->
                     <include>com.formdev:flatlaf:${flatlaf.version}</include>
                   </includes>
-                  <message>DocComparator ships no library but FlatLaf, this version: another would carry code NoNetworkTest does not read (README, "No network").</message>
+                  <message>DocComparator ships no library but FlatLaf, this version: another would carry code NoNetworkTest does not read (docs/NO-NETWORK.md).</message>
                 </bannedDependencies>
               </rules>
             </configuration>

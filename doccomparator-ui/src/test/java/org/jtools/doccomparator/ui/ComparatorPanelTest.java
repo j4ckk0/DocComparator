@@ -144,6 +144,9 @@ class ComparatorPanelTest {
         SwingUtilities.invokeAndWait(() -> {
             assertEquals(List.of(), view(panel[0]).lines());
             assertFalse(panel[0].compared());
+            for (Side side : Side.values()) {
+                assertEquals(List.of(I18n.text("empty.notCompared")), view(panel[0]).emptySide(side).lines());
+            }
         });
     }
 

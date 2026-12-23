@@ -167,7 +167,7 @@ public final class ComparatorPanel extends JPanel {
                 this, labels));
         heads.put(Side.RIGHT, new DocumentHeader(Side.RIGHT, openRight, under -> showRecent(Side.RIGHT, under), opener,
                 this, labels));
-        showEmptySides();
+        showEmptySides(allOpen() ? "empty.comparing" : "empty.opened");
         scroll.getVerticalScrollBar().setUnitIncrement(24);
         scroll.setBorder(BorderFactory.createEmptyBorder());
 
@@ -507,7 +507,7 @@ public final class ComparatorPanel extends JPanel {
         namesListener.accept(documentNames());
         updateActions();
         work.cancel();
-        showEmptySides();
+        showEmptySides(allOpen() ? "empty.comparing" : "empty.opened");
         SideState left = sides.get(Side.LEFT);
         SideState right = sides.get(Side.RIGHT);
         if (!left.isOpen() && !right.isOpen()) {
@@ -565,6 +565,7 @@ public final class ComparatorPanel extends JPanel {
     private void notRead() {
         if (comparison == null) {
             view.setWaitingSide(null);
+            showEmptySides(allOpen() ? "empty.notCompared" : "empty.notRead");
             showEmptyView();
             updateActions();
         }
@@ -580,15 +581,18 @@ public final class ComparatorPanel extends JPanel {
         view.setLines(List.of(), -1, Palette.of(false));
     }
 
-    /** While a side has no document: what goes there, and how to open it; the side opened, its document's name. */
-    private void showEmptySides() {
-        view.setEmptySides(emptySide(Side.LEFT, "empty.left", openLeft),
-                emptySide(Side.RIGHT, "empty.right", openRight));
+    /**
+     * What the sides say while there are no lines: one without its document, what goes there and how to open it; one
+     * with its document, how far it has got (the text of stateKey).
+     */
+    private void showEmptySides(String stateKey) {
+        view.setEmptySides(emptySide(Side.LEFT, "empty.left", openLeft, stateKey),
+                emptySide(Side.RIGHT, "empty.right", openRight, stateKey));
     }
 
-    private EmptySide emptySide(Side side, String nameKey, Action open) {
+    private EmptySide emptySide(Side side, String nameKey, Action open, String stateKey) {
         DocumentSource source = sides.get(side).source();
-        return source != null ? EmptySide.opened(source.name())
+        return source != null ? EmptySide.opened(source.name(), stateKey)
                 : EmptySide.waiting(nameKey, shortcut(open), shortcut(pasteHere));
     }
 
@@ -640,6 +644,11 @@ public final class ComparatorPanel extends JPanel {
 
     private static String name(SideState side) {
         return side.isOpen() ? side.source().name() : NO_NAME;
+    }
+
+    /** Whether both sides have something to compare. */
+    private boolean allOpen() {
+        return sides.values().stream().allMatch(SideState::isOpen);
     }
 
     /** Whether either side has something to compare. */

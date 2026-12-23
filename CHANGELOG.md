@@ -3,6 +3,11 @@
 What each version brought, newest first. The GitHub Releases carry the same notes with the downloads and their
 checksums.
 
+## Unreleased
+
+- **The empty sides say how things stand**: "being compared…", or "not compared" when a document cannot be read, in
+  place of "opened — now the other document".
+
 ## 3.5 — 2026-12-23
 
 - **A document that cannot be read** no longer leaves the previous comparison on screen under its name.

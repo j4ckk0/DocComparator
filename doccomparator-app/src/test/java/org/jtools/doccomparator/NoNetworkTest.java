@@ -133,7 +133,7 @@ class NoNetworkTest {
                 uses.addAll(networkUses(name, ClassFileNames.read(classFile)));
             }
         }
-        assertEquals(List.of(), uses, "what reaches the network (README, \"No network\")");
+        assertEquals(List.of(), uses, "what reaches the network (docs/NO-NETWORK.md)");
     }
 
     /**
@@ -177,7 +177,7 @@ class NoNetworkTest {
             }
         }
         assertTrue(read > 300, jar + ": " + read + " classes read: the test would pass reading nothing");
-        assertEquals(List.of(), uses, "what of FlatLaf reaches the network (README, \"No network\")");
+        assertEquals(List.of(), uses, "what of FlatLaf reaches the network (docs/NO-NETWORK.md)");
     }
 
     /** The library's allowances let nothing else through: a socket is still found. */

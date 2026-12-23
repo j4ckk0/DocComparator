@@ -196,6 +196,11 @@ final class ComparisonView extends JComponent implements Scrollable {
         repaint();
     }
 
+    /** What a side says while there are no lines: for the tests. */
+    EmptySide emptySide(Side side) {
+        return emptySides.get(side);
+    }
+
     /** The side waiting for its document while the other's is shown; null for none. */
     private Side waitingSide;
 

@@ -32,8 +32,8 @@ import javax.swing.KeyStroke;
 import org.jtools.doccomparator.i18n.I18n;
 
 /**
- * What a side says while there are no lines: whether its document is open, a title, then lines of text — which
- * document goes there and how to open it, or the one opened, waiting for the other. Drawn as a place framed with
+ * What a side says while there are no lines: whether it was given a document, a title, then lines of text — which
+ * document goes there and how to open it, or the one given and how far it has got. Drawn as a place framed with
  * dashes; the side chosen, where text pasted goes, framed in its colour.
  */
 record EmptySide(boolean opened, String title, List<String> lines) {
@@ -43,9 +43,9 @@ record EmptySide(boolean opened, String title, List<String> lines) {
     /** The empty line between the ways to open a side and the word on dropping two at once. */
     private static final String SPACER = "";
 
-    /** A side whose document is open, waiting for the other: its document's name. */
-    static EmptySide opened(String name) {
-        return new EmptySide(true, name, List.of(I18n.text("empty.opened")));
+    /** A side given a document: its name, and how far it has got (the text of stateKey). */
+    static EmptySide opened(String name, String stateKey) {
+        return new EmptySide(true, name, List.of(I18n.text(stateKey)));
     }
 
     /**
