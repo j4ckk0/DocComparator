@@ -3,7 +3,7 @@
 What each version brought, newest first. The GitHub Releases carry the same notes with the downloads and their
 checksums.
 
-## Unreleased
+## 3.5 — 2026-12-23
 
 - **A document that cannot be read** no longer leaves the previous comparison on screen under its name.
 - **Find** no longer finds what the view says of a table ("C (removed)"), only the documents' own text.
