@@ -21,6 +21,7 @@ package org.jtools.doccomparator.ui;
  */
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.jtools.doccomparator.document.Formatting;
 import org.jtools.doccomparator.document.ListItem;
@@ -64,6 +65,21 @@ class ListNumbersTest {
     void aLevelWithoutTextIsNumberedAsWordDoesByDefault() {
         assertEquals("1.", new ListNumbers().next(new ListItem("1", 0, null, null)));
     }
+
+    /** After z, the letter doubled (aa, bb), then tripled; a number however large stays short. */
+    @Test
+    void lettersAreRepeatedAfterZ() {
+        assertEquals("z", lettered("lowerLetter", 26));
+        assertEquals("aa", lettered("lowerLetter", 27));
+        assertEquals("BB", lettered("upperLetter", 28));
+        assertEquals("aaa", lettered("lowerLetter", 53));
+        assertTrue(lettered("lowerLetter", Integer.MAX_VALUE).length() <= 30);
+    }
+
+    private static String lettered(String format, int number) {
+        return new ListNumbers().next(new ListItem("1", 0, format, "%1", Formatting.NONE, "a", number, false));
+    }
+
     @Test
     void wordsCountingStartsCountsAndLegalLevels() {
         ListNumbers numbers = new ListNumbers();

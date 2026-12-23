@@ -32,7 +32,7 @@ import org.jtools.doccomparator.document.Document;
  * META-INF/services/org.jtools.doccomparator.reader.DocumentReader. AbstractDocumentReader does the extensions' part.
  *
  * <p>A reader reads a file by its path, not a stream: Office files are zips, read by random access. It must read the
- * file and nothing else — no link followed, no network reached (README, "No network").
+ * file and nothing else — no link followed, no network reached (docs/NO-NETWORK.md).
  */
 public interface DocumentReader {
 

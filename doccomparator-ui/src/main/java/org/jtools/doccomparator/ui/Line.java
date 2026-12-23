@@ -20,6 +20,10 @@ package org.jtools.doccomparator.ui;
  * #L%
  */
 
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
+
 /** A line of the view: the title of a part (the body, the headers and footers…), or what is on either side, or both. */
 final class Line {
 
@@ -47,6 +51,11 @@ final class Line {
 
     boolean isTitle() {
         return title != null;
+    }
+
+    /** Its sides, the left then the right: those there are. */
+    List<LineSide> sides() {
+        return Stream.of(left, right).filter(Objects::nonNull).toList();
     }
 
     /** The stronger marking of its sides. */

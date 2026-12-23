@@ -65,7 +65,7 @@
     <revision>3.4</revision>
     <!-- The same version in the four parts Windows wants of an .exe (launch4j refuses anything else). -->
     <windowsVersion>3.4.0.0</windowsVersion>
-    <!-- The one library shipped, a decision taken knowingly (README, "No network"): its classes read by
+    <!-- The one library shipped, a decision taken knowingly (docs/NO-NETWORK.md): its classes read by
          NoNetworkTest at each build. Another version is another decision: the enforcer rule names this one. -->
     <flatlaf.version>3.7.2</flatlaf.version>
     <maven.compiler.release>25</maven.compiler.release>
@@ -181,7 +181,7 @@
       </plugin>
       <plugin>
         <!-- Nothing ships but the three modules' classes, FlatLaf's and the JRE: NoNetworkTest reads those only,
-             so another library would bring code it never checks (README, "No network"). -->
+             so another library would bring code it never checks (docs/NO-NETWORK.md). -->
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
         <version>3.5.0</version>

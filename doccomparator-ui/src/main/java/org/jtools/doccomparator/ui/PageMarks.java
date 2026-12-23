@@ -34,19 +34,9 @@ import org.jtools.doccomparator.ui.DocumentLook.PageMark;
 import org.jtools.doccomparator.i18n.I18n;
 
 /**
- * Where a document's pages begin, for the document view, numbered: those it asks for — a page break in its text, a
- * paragraph's "page break before" — and those Word's layout gave it when Word last saved it (its record of them,
- * Paragraph.pageStarts); and where its sections end. By paragraph, the order of their offsets.
- *
- * <p>Word records again, at the next text, a page a page break began: the reader keeps it once; a paragraph with a page
- * break before it begins its page itself: Word's record of it at its start is the same page. A section's end is said,
- * but not counted as a page: it may go on on the same one; Word's record, after it, says if it did not. A page begun in
- * a table counts, but is not shown: a table's cells are not laid out as paragraphs. With the blanks left out, an empty
- * paragraph is not shown: what begins in it, or after it, is said before the paragraph after it.
- *
- * <p>And the page each paragraph and table begins on, as the place the status line says; known only when the document
- * has a record of its pages — Word's layout, or a PDF's —: the breaks it asks for alone do not say where its other
- * pages begin.
+ * Where a document's pages begin and its sections end, for the document view: the pages it asks for (a page break, a
+ * paragraph's "page break before") and those Word recorded when it last saved it (Paragraph.pageStarts). By paragraph,
+ * in the order of their offsets; and the page each paragraph and table begins on, for the status line.
  */
 final class PageMarks {
 
@@ -54,10 +44,15 @@ final class PageMarks {
     private final boolean blanks;
     private final Map<Paragraph, List<PageMark>> marks = new IdentityHashMap<>();
     private final Map<Block, Integer> pages = new IdentityHashMap<>();
+    /** What begins in empty paragraphs left out of the view, said before the next one shown. */
     private final List<PageMark> pending = new ArrayList<>();
     private int page = 1;
+    /** Whether any text came before: a break before the first paragraph begins no other page. */
     private boolean begun;
-    /** Whether the document has a record of where its pages begin (Paragraph.pageStarts). */
+    /**
+     * Whether the document has a record of its pages, Word's or a PDF's: without one, a block's page is not known, the
+     * breaks asked for not saying where the other pages begin.
+     */
     private boolean recorded;
 
     private PageMarks(StyleSheet styles, boolean blanks) {
@@ -123,7 +118,7 @@ final class PageMarks {
             starts.add(new Start(0, true));
         }
         for (int offset : paragraph.pageStarts()) {
-            if (!(offset == 0 && breakBefore)) {
+            if (!(offset == 0 && breakBefore)) {   // else the same page, asked for and recorded
                 starts.add(new Start(offset, false));
             }
         }
@@ -138,13 +133,13 @@ final class PageMarks {
             page++;
             own.add(new PageMark(start.offset(), I18n.text(start.asked() ? "page.break" : "page.number", page)));
         }
-        if (paragraph.endsSection()) {
+        if (paragraph.endsSection()) {   // no page counted: the next section may go on on this one
             own.add(new PageMark(text.length(), I18n.text("page.sectionBreak")));
         }
         if (!text.isBlank()) {
             begun = true;
         }
-        if (!shown) {
+        if (!shown) {   // in a table: counted, but its cells are not laid out as paragraphs
             return;
         }
         boolean leftOut = !blanks

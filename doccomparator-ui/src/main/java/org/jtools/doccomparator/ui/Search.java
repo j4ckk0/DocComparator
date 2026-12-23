@@ -59,17 +59,10 @@ final class Search {
         }
         for (int i = 0; i < lines.size(); i++) {
             Line line = lines.get(i);
-            for (LineSide side : new LineSide[] {line.left, line.right}) {
-                if (side == null) {
-                    continue;
-                }
-                if (side.columns == null) {
-                    find(found, i, side.text, words, matchCase, side);
-                } else {
-                    for (LineSide cell : side.columns) {
-                        if (cell != null && cell.text != null) {
-                            find(found, i, cell.text, words, matchCase, null);
-                        }
+            for (LineSide side : line.sides()) {
+                for (TextBlock text : side.documentTexts()) {
+                    if (text != null) {
+                        find(found, i, text, words, matchCase, side.columns == null ? side : null);
                     }
                 }
             }
@@ -83,9 +76,6 @@ final class Search {
      */
     private static void find(List<Found> found, int line, TextBlock block, String words, boolean matchCase,
                              LineSide paragraph) {
-        if (block == null) {
-            return;
-        }
         String text = block.text();
         for (int at = 0; at + words.length() <= text.length(); at++) {
             if (text.regionMatches(!matchCase, at, words, 0, words.length())) {
@@ -111,16 +101,8 @@ final class Search {
             ofBlock.add(new int[] {place.start(), place.end()});
         }
         for (Line line : lines) {
-            for (LineSide side : new LineSide[] {line.left, line.right}) {
-                if (side == null) {
-                    continue;
-                }
-                List<TextBlock> blocks = new ArrayList<>();
-                blocks.add(side.text);
-                if (side.columns != null) {
-                    side.columns.forEach(cell -> blocks.add(cell == null ? null : cell.text));
-                }
-                for (TextBlock block : blocks) {
+            for (LineSide side : line.sides()) {
+                for (TextBlock block : side.documentTexts()) {
                     if (block != null) {
                         block.showFound(places.getOrDefault(block, List.of()), currents.getOrDefault(block, -1));
                     }

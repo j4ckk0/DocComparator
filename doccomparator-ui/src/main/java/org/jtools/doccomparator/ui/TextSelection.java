@@ -186,7 +186,7 @@ final class TextSelection {
     /** Shows what is selected in its texts, and nothing in the others. */
     private void show() {
         for (Line line : lines) {
-            for (LineSide shown : new LineSide[] {line.left, line.right}) {
+            for (LineSide shown : line.sides()) {
                 for (TextBlock block : blocks(shown)) {
                     if (block != null) {
                         block.showSelected(0, 0);
@@ -211,16 +211,8 @@ final class TextSelection {
         return side == Side.LEFT ? line.left : line.right;
     }
 
-    /** The document's texts on a side of a line: a paragraph's, or each cell's, null under a column it has not got. */
+    /** The document's texts on a side of a line; none when the line has nothing there. */
     private static List<TextBlock> blocks(LineSide side) {
-        if (side == null || !side.holdsDocumentText()) {
-            return List.of();
-        }
-        if (side.columns == null) {
-            return List.of(side.text);
-        }
-        List<TextBlock> blocks = new ArrayList<>();
-        side.columns.forEach(cell -> blocks.add(cell == null ? null : cell.text));
-        return blocks;
+        return side == null ? List.of() : side.documentTexts();
     }
 }

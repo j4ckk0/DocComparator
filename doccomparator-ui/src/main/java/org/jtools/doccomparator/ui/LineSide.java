@@ -24,6 +24,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Point;
 import java.awt.font.FontRenderContext;
+import java.util.ArrayList;
 import java.util.List;
 import org.jtools.doccomparator.compare.Pairing;
 import org.jtools.doccomparator.i18n.I18n;
@@ -155,6 +156,21 @@ final class LineSide {
      */
     boolean holdsDocumentText() {
         return columns == null ? pairing != null : marker != null;
+    }
+
+    /** The texts it shows: its own, or each cell's of a row, null under a column it has not got. */
+    List<TextBlock> texts() {
+        if (columns == null) {
+            return List.of(text);
+        }
+        List<TextBlock> texts = new ArrayList<>();
+        columns.forEach(cell -> texts.add(cell == null ? null : cell.text));
+        return texts;
+    }
+
+    /** The document's own among its texts: all of them, or none (holdsDocumentText). */
+    List<TextBlock> documentTexts() {
+        return holdsDocumentText() ? texts() : List.of();
     }
 
     /** The column at this distance from where the side's text starts, or the nearest one. */

@@ -52,7 +52,7 @@ import org.jtools.doccomparator.document.Document;
  * <p>A picture comes from a document, which may have been made to harm: its size is read before it is decoded, and it
  * is decoded at most PREVIEW pixels on its longer side, a line in so many skipped — whatever it says it holds, it takes
  * no more memory than that; one larger than LARGEST in all is not decoded. Nothing is written: ImageIO's cache, on disk
- * in the temporary directory by default, is turned off (README, "No network").
+ * in the temporary directory by default, is turned off (docs/NO-NETWORK.md).
  */
 final class PictureImages {
 

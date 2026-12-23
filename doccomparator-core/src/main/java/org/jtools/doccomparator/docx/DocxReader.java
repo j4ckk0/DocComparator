@@ -42,7 +42,7 @@ import org.jtools.doccomparator.reader.AbstractDocumentReader;
 /**
  * Reads a Word document (.docx, and .docm, .dotx, .dotm, which are built alike) into a Document. Reads the file
  * and nothing else: the links it holds — a template on a share, a linked picture — are kept as written, never
- * followed (README, "No network").
+ * followed (docs/NO-NETWORK.md).
  */
 public final class DocxReader extends AbstractDocumentReader {
 

@@ -30,7 +30,7 @@ import org.jtools.doccomparator.document.Document;
 /**
  * A reader's extensions and order, given once to its constructor, and its errors named once: a reader of a new format
  * extends it and writes formatName() and readFile(), and readingNote() when its format is read otherwise than as it
- * is. Whatever readFile() throws becomes a DocumentReadException naming the file.
+ * is. An IOException readFile() throws becomes a DocumentReadException naming the file.
  */
 public abstract class AbstractDocumentReader implements DocumentReader {
 

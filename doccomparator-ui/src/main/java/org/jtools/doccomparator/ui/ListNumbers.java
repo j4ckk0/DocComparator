@@ -38,6 +38,10 @@ final class ListNumbers {
     /** The longest mark the diff view's margin shows: a longer one is cut. */
     private static final int LONGEST_MARK = 6;
 
+    private static final int LETTERS = 26;
+    /** How many times a letter is repeated at most, whatever number a document starts at. */
+    private static final int MOST_REPEATED = 30;
+
     /** Where a count is, at each level: its number, whether it has begun, the format its items showed. */
     private static final class Count {
         final int[] numbers = new int[LEVELS];
@@ -111,12 +115,18 @@ final class ListNumbers {
             return String.valueOf(n);   // a count started at 0: no letter or Roman number for it
         }
         return switch (format) {
-            case "lowerLetter" -> String.valueOf((char) ('a' + (n - 1) % 26));
-            case "upperLetter" -> String.valueOf((char) ('A' + (n - 1) % 26));
+            case "lowerLetter" -> letters(n, 'a');
+            case "upperLetter" -> letters(n, 'A');
             case "lowerRoman" -> roman(n).toLowerCase(Locale.ROOT);
             case "upperRoman" -> roman(n);
             default -> String.valueOf(n);
         };
+    }
+
+    /** A number in letters, from this first one: after z come aa, bb… to thirty z, then a again, as Word has it. */
+    private static String letters(int n, char first) {
+        int place = (n - 1) % (LETTERS * MOST_REPEATED);
+        return String.valueOf((char) (first + place % LETTERS)).repeat(place / LETTERS + 1);
     }
 
     private static String roman(int n) {

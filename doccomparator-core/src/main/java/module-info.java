@@ -21,7 +21,7 @@
 /**
  * DocComparator's comparison, with no window: the model of a document (document), the readers of the files compared
  * (reader, and docx, xlsx, pdf, text for each format), the comparison (compare), what it says in words (report), and
- * the languages (i18n). It needs nothing but the JDK, and reaches no network (README, "No network").
+ * the languages (i18n). It needs nothing but the JDK, and reaches no network (docs/NO-NETWORK.md).
  */
 module org.jtools.doccomparator.core {
     requires java.xml;

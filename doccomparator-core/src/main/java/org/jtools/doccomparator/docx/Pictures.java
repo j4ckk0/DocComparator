@@ -32,7 +32,7 @@ import org.jtools.doccomparator.ooxml.Relationship;
 /**
  * The pictures of the part being read — the body, a header, the footnotes —, through that part's own relationships:
  * read from the package. A picture whose relationship is external (a file on a share, a web address) is never fetched,
- * whether it is linked or said to be embedded: a picture of its own kind stands for it (README, "No network").
+ * whether it is linked or said to be embedded: a picture of its own kind stands for it (docs/NO-NETWORK.md).
  */
 final class Pictures {
 

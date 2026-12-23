@@ -43,7 +43,7 @@ import org.jtools.doccomparator.ui.I18nLabels;
 /**
  * The Help menu: the program's licence, the terms of the Java runtime it carries, and what the program is — its
  * version, its home page. All of it read from the program and its runtime: the home page is an address to copy, never
- * opened, as the program reaches no network (README, "No network").
+ * opened, as the program reaches no network (docs/NO-NETWORK.md).
  */
 final class HelpMenu {
 

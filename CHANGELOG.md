@@ -3,6 +3,13 @@
 What each version brought, newest first. The GitHub Releases carry the same notes with the downloads and their
 checksums.
 
+## Unreleased
+
+- **A document that cannot be read** no longer leaves the previous comparison on screen under its name.
+- **Find** no longer finds what the view says of a table ("C (removed)"), only the documents' own text.
+- **Lettered lists** go on after z as Word's do: aa, bb, cc.
+- **A table row copied** by its line keeps its first empty cells, so each value stays in its column.
+
 ## 3.4 — 2026-12-22
 
 - **The document view is the default**: a comparison opens in it; the diff view is one click away, in the ribbon or the

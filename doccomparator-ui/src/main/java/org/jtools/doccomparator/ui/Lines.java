@@ -236,8 +236,8 @@ final class Lines {
                 lineOfPairing.putIfAbsent(r, index);
             }
         }
-        for (LineSide side : new LineSide[] {line.left, line.right}) {
-            if (side != null && side.pairing != null && side.pairing.moved()) {
+        for (LineSide side : line.sides()) {
+            if (side.pairing != null && side.pairing.moved()) {
                 moved.put(side, index);
             }
         }

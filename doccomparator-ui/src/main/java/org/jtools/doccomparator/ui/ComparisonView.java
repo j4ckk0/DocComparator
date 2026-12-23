@@ -170,7 +170,7 @@ final class ComparisonView extends JComponent implements Scrollable {
         revalidate();
         repaint();
         firePropertyChange(LINES, old, this.lines);
-        firePropertyChange(CURRENT_LINE, -2, this.current);
+        firePropertyChange(CURRENT_LINE, -2, this.current);   // -2, no line's: told even when it is the same
     }
 
     /** The side last clicked, left or right-clicked: the one text pasted goes to. */

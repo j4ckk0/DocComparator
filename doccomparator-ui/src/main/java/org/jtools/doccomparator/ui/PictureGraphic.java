@@ -57,7 +57,10 @@ final class PictureGraphic extends GraphicAttribute {
         this.palette = palette;
     }
 
-    /** As the document shows it: its size in points at so many pixels each, no wider than the line. */
+    /**
+     * As the document shows it: its size in points at so many pixels each, no wider than the line. Of no size given,
+     * its image's at 96 pixels to the inch; without an image either, 2 by 1⅓ inches.
+     */
     static PictureGraphic shown(Picture picture, float pixelsPerPoint, float widest, Font font, Palette palette) {
         BufferedImage image = PictureImages.of(picture);
         float width = picture.width() > 0 ? picture.width() * pixelsPerPoint

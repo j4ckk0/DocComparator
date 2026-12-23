@@ -113,6 +113,40 @@ class ComparatorPanelTest {
         assertTrue(texts.contains("from memory"), "its note in its side's head: " + texts);
     }
 
+    /** A document that cannot be read, in place of one compared: the old differences are not left under its name. */
+    @Test
+    void aDocumentNotReadLeavesNoOldComparison() throws Exception {
+        record Memory(String name, String text) implements DocumentSource {
+            @Override
+            public Document read() throws IOException {
+                if (text == null) {
+                    throw new IOException("damaged");
+                }
+                return TextReader.read(name, text);
+            }
+        }
+        ComparatorPanel[] panel = new ComparatorPanel[1];
+        CompletableFuture<Comparison> told = new CompletableFuture<>();
+        SwingUtilities.invokeAndWait(() -> {
+            panel[0] = new ComparatorPanel();
+            panel[0].onCompared(told::complete);
+            panel[0].open(new Memory("a", "one"), new Memory("b", "two"));
+        });
+        told.get(30, TimeUnit.SECONDS);
+        CompletableFuture<Void> emptied = new CompletableFuture<>();
+        SwingUtilities.invokeAndWait(() -> {
+            assertFalse(view(panel[0]).lines().isEmpty());
+            view(panel[0]).addPropertyChangeListener(ComparisonView.LINES, _ -> emptied.complete(null));
+            panel[0].open(Side.LEFT, new Memory("bad", null));
+            assertFalse(panel[0].compared(), "no longer the sides' documents, from the start of the reading");
+        });
+        emptied.get(30, TimeUnit.SECONDS);
+        SwingUtilities.invokeAndWait(() -> {
+            assertEquals(List.of(), view(panel[0]).lines());
+            assertFalse(panel[0].compared());
+        });
+    }
+
     /** Every button of ours, each with its label (not the scroll bars' arrows, Swing's own), does something. */
     @Test
     void everyButtonDoesSomething() {

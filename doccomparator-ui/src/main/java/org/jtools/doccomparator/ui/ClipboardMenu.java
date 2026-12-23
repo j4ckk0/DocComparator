@@ -24,6 +24,8 @@ import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import javax.swing.Action;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
@@ -76,17 +78,13 @@ final class ClipboardMenu extends JPopupMenu {
         if (side == null) {
             return;
         }
-        StringBuilder text = new StringBuilder();
-        if (side.columns != null) {
-            for (LineSide column : side.columns) {
-                if (column != null && column.text != null) {
-                    text.append(text.isEmpty() ? "" : "\t").append(column.text.text());
-                }
-            }
-        } else {
-            text.append(side.text.text());
-        }
-        put(TextSelection.asCopied(text.toString()));
+        put(copied(side));
+    }
+
+    /** A side's text as copied, a tab between its cells: before one after an empty cell too, to keep its column. */
+    static String copied(LineSide side) {
+        return TextSelection.asCopied(side.texts().stream().filter(Objects::nonNull).map(TextBlock::text)
+                .collect(Collectors.joining("\t")));
     }
 
     /** Puts a text in the clipboard. */

@@ -47,9 +47,10 @@ final class BackgroundWork {
 
     /**
      * Runs work, the status saying so (the text of saying), then gives its result to done on the window's thread. A
-     * failure is said in the status line (failed's text, why as its argument) and a message, under title's text.
+     * failure runs notDone, then is said in the status line (failed's text, why as its argument) and a message, under
+     * title's text.
      */
-    <T> void start(String saying, Callable<T> work, Consumer<T> done, String failed, String title) {
+    <T> void start(String saying, Callable<T> work, Consumer<T> done, Runnable notDone, String failed, String title) {
         statusLine.say(I18n.text(saying));
         panel.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
         SwingWorker<T, Void> worker = new SwingWorker<>() {
@@ -69,9 +70,12 @@ final class BackgroundWork {
                     done.accept(get());
                 } catch (ExecutionException e) {
                     Throwable cause = e.getCause();
+                    notDone.run();
                     statusLine.say(I18n.text(failed, cause.getMessage()));
-                    JOptionPane.showMessageDialog(panel, cause.getMessage(), I18n.text(title),
-                            JOptionPane.ERROR_MESSAGE);
+                    if (panel.isShowing()) {   // no message over a window that is not there
+                        JOptionPane.showMessageDialog(panel, cause.getMessage(), I18n.text(title),
+                                JOptionPane.ERROR_MESSAGE);
+                    }
                 } catch (InterruptedException _) {
                     Thread.currentThread().interrupt();
                 }

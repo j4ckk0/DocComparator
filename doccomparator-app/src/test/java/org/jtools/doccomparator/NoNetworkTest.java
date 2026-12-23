@@ -45,7 +45,7 @@ import org.jtools.doccomparator.ui.ComparatorPanel;
 import org.junit.jupiter.api.Test;
 
 /**
- * DocComparator never reaches the network (README, "No network"): no class of the program may name what the JDK
+ * DocComparator never reaches the network (docs/NO-NETWORK.md): no class of the program may name what the JDK
  * reaches it with. Read from the compiled classes rather than the sources, so that nothing escapes through an
  * import, a fully qualified name or a method reference. The one library shipped, FlatLaf, is read too; the enforcer
  * rule of the parent pom.xml keeps out any other.

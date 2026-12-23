@@ -66,3 +66,12 @@ samples/make_samples.py, samples/make_workbooks.py and samples/make_pdfs.py; the
 under the same licence. The two sample PDFs, printed by LibreOffice, embed subsets of
 the Noto Serif fonts (https://notofonts.github.io), licensed under the SIL Open Font
 License, version 1.1. The samples are not part of the distributions.
+
+
+Pictures of the README
+======================
+
+The labels on the pictures of screenshots/annotated/, written by
+scripts/annotate-screenshots.py, are drawn in Noto Sans (https://notofonts.github.io),
+Copyright Google LLC, licensed under the SIL Open Font License, version 1.1. No font
+file is part of DocComparator, nor are these pictures part of the distributions.

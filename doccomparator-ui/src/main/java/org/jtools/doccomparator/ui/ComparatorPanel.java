@@ -357,7 +357,7 @@ public final class ComparatorPanel extends JPanel {
         comparedListener = listener;
     }
 
-    /** The comparison shown; null while one side or both wait for their document. */
+    /** The comparison of the sides' documents; null until both are read and compared. */
     public Comparison comparison() {
         return comparison;
     }
@@ -499,6 +499,10 @@ public final class ComparatorPanel extends JPanel {
      * for while another runs replaces it.
      */
     private void compare() {
+        if (comparison != null && (comparison.left() != sides.get(Side.LEFT).read()
+                || comparison.right() != sides.get(Side.RIGHT).read())) {
+            comparison = null;   // of other documents than the sides' now: not to be shown again under their names
+        }
         sides.forEach((side, state) -> heads.get(side).show(state.source(), null));
         namesListener.accept(documentNames());
         updateActions();
@@ -530,7 +534,7 @@ public final class ComparatorPanel extends JPanel {
             remember(Side.RIGHT, right);
             show(result);
             comparedListener.accept(result);
-        }, "status.notCompared", "dialog.cannotCompare");
+        }, this::notRead, "status.notCompared", "dialog.cannotCompare");
     }
 
     /**
@@ -554,7 +558,16 @@ public final class ComparatorPanel extends JPanel {
             view.setWaitingSide(side.other());
             statusLine.say(I18n.text("status.openTheOther"));
             updateActions();
-        }, "status.notRead", "dialog.cannotRead");
+        }, this::notRead, "status.notRead", "dialog.cannotRead");
+    }
+
+    /** The work failed: what is shown is let go, unless it is still the comparison of the sides' documents. */
+    private void notRead() {
+        if (comparison == null) {
+            view.setWaitingSide(null);
+            showEmptyView();
+            updateActions();
+        }
     }
 
     /** The head of the side text pasted goes to, shown so. */

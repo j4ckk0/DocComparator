@@ -22,12 +22,15 @@ package org.jtools.doccomparator.ui;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Font;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
@@ -41,6 +44,7 @@ import org.jtools.doccomparator.docx.DocxReader;
 import org.jtools.doccomparator.i18n.I18n;
 import org.jtools.doccomparator.i18n.I18nLanguage;
 import org.jtools.doccomparator.text.TextReader;
+import org.jtools.doccomparator.xlsx.XlsxReader;
 import org.junit.jupiter.api.Test;
 
 /** The search: where it finds the words, how it goes through them, and that it outlives the lines it was made on. */
@@ -118,6 +122,37 @@ class SearchBarTest {
             assertEquals(List.of(), Search.in(view.lines(), "Body —", false), "a part's title is the view's");
             assertEquals(List.of(), Search.in(view.lines(), "  ", false), "blank words find nothing");
         });
+    }
+
+    /** What the view says of a table is not found: its columns' titles, "C (removed)"; its cells are. */
+    @Test
+    void aTablesColumnTitlesAreNotSearched() throws Exception {
+        List<Line> lines = budgets();
+        assertTrue(lines.stream().flatMap(line -> line.sides().stream()).flatMap(side -> side.texts().stream())
+                .anyMatch(text -> text != null && text.text().contains("removed")), "a column's title says it");
+        assertEquals(List.of(), Search.in(lines, "removed", false));
+        assertFalse(Search.in(lines, "Suction filter", false).isEmpty(), "a cell's text");
+    }
+
+    /** A row copied keeps each cell in its column, those before the first text too. */
+    @Test
+    void aRowCopiedKeepsItsEmptyCells() throws Exception {
+        TextBlock empty = TextBlock.plain("", new Font(Font.SANS_SERIF, Font.PLAIN, 12), Color.BLACK, Palette.LIGHT);
+        TextBlock cost = TextBlock.plain("12", new Font(Font.SANS_SERIF, Font.PLAIN, 12), Color.BLACK, Palette.LIGHT);
+        LineSide row = new LineSide(LineSide.Marking.SAME, null, "1", null, null, List.of(cell(empty), cell(empty),
+                cell(cost)), null);
+        assertEquals("\t\t12", ClipboardMenu.copied(row));
+    }
+
+    private static LineSide cell(TextBlock text) {
+        return new LineSide(LineSide.Marking.SAME, null, null, null, text, null, null);
+    }
+
+    private static List<Line> budgets() throws IOException {
+        ComparatorPanel panel = new ComparatorPanel();
+        panel.show(DocumentComparer.compare(new XlsxReader().read(Path.of("..", "samples", "budget-revA.xlsx")),
+                new XlsxReader().read(Path.of("..", "samples", "budget-revB.xlsx")), CompareOptions.DEFAULT));
+        return find(panel, ComparisonView.class).lines();
     }
 
     /**
