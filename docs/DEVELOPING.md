@@ -124,7 +124,7 @@ module's texts.
 | `samples/` | the sample documents, and the scripts that write them (see "Samples") |
 | `docs/` | the manual (`USING.md`), what keeps the program off the network (`NO-NETWORK.md`), and this page; in the distributions too |
 | `examples/` | three programs using the libraries: comparing without a window, a format added, the view in a window of one's own; `ExamplesTest` runs the first two on the samples |
-| `scripts/` | the scripts above, and `standard-widths.py` (the standard PDF fonts' widths, from their URW clones) and `annotate-screenshots.py` (the README's pictures: `screenshots/` with labels, into `screenshots/annotated/`; run it again after retaking one) |
+| `scripts/` | the scripts above, and `standard-widths.py` (the standard PDF fonts' widths, from their URW clones) and `annotate-screenshots.py` (the README's pictures: `screenshots/` with labels, into `screenshots/annotated/`; run it again after retaking one) and `social-preview.py` (`screenshots/social-preview.png`, the picture of a shared link, uploaded by hand in GitHub's settings) |
 | `.github/workflows/` | `build.yml`, the build and the tests on every push; `release.yml`, the release on a tag `vX.Y` |
 
 ## Languages
