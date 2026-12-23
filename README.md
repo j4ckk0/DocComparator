@@ -18,28 +18,28 @@ computer.
 <tr>
 <td><b>The document view</b>, each paragraph laid out much as in Word
 <hr width="810">
-<a href="screenshots/document-view.png"><img
-src="screenshots/document-view.png" width="810" alt="Two versions of a procedure in the document view: changed words and a replaced picture marked"></a></td>
+<a href="screenshots/annotated/document-view.png"><img
+src="screenshots/annotated/document-view.png" width="810" alt="Two versions of a procedure in the document view: changed words and a replaced picture marked"></a></td>
 <td>&nbsp;&nbsp;&nbsp;</td>
 <td><b>A workbook</b>: the row added, the costs changed, the total that follows
 <hr width="810">
-<a href="screenshots/excel.png"><img
-src="screenshots/excel.png" width="810" alt="Two versions of an Excel workbook compared"></a></td>
+<a href="screenshots/annotated/excel.png"><img
+src="screenshots/annotated/excel.png" width="810" alt="Two versions of an Excel workbook compared"></a></td>
 <td>&nbsp;&nbsp;&nbsp;</td>
 <td><b>The diff view</b>, compact, for the changes at a glance
 <hr width="810">
-<a href="screenshots/diff-view.png"><img
-src="screenshots/diff-view.png" width="810" alt="The diff view"></a></td>
+<a href="screenshots/annotated/diff-view.png"><img
+src="screenshots/annotated/diff-view.png" width="810" alt="The diff view"></a></td>
 <td>&nbsp;&nbsp;&nbsp;</td>
-<td><b>Find</b>, in both documents as you type
+<td><b>Find</b>: type a word, and see it in both documents at once
 <hr width="810">
-<a href="screenshots/find.png"><img
-src="screenshots/find.png" width="810" alt="Finding words in both documents"></a></td>
+<a href="screenshots/annotated/find.png"><img
+src="screenshots/annotated/find.png" width="810" alt="Finding words in both documents"></a></td>
 <td>&nbsp;&nbsp;&nbsp;</td>
 <td><b>The dark look</b>, here on the diff view
 <hr width="810">
-<a href="screenshots/diff-view-dark.png"><img
-src="screenshots/diff-view-dark.png" width="810" alt="The diff view in a dark look"></a></td>
+<a href="screenshots/annotated/diff-view-dark.png"><img
+src="screenshots/annotated/diff-view-dark.png" width="810" alt="The diff view in a dark look"></a></td>
 </tr>
 </table>
 
