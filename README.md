@@ -12,20 +12,38 @@ computer.
 [![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-blue)](LICENSE)
 [![build](https://github.com/j4ckk0/DocComparator/actions/workflows/build.yml/badge.svg)](https://github.com/j4ckk0/DocComparator/actions/workflows/build.yml)
 
-<pre><a href="screenshots/document-view.png"><img
-src="screenshots/document-view.png" width="680"
-alt="The document view: two versions of a procedure laid out as in Word, the changed words and the replaced picture marked"></a> <a href="screenshots/excel.png"><img
-src="screenshots/excel.png" width="680"
-alt="Two versions of an Excel workbook: a row added, costs changed, and the total that follows"></a> <a href="screenshots/diff-view.png"><img
-src="screenshots/diff-view.png" width="680"
-alt="The compact diff view of the same procedure, with the changes at a glance"></a> <a href="screenshots/find.png"><img
-src="screenshots/find.png" width="680"
-alt="A word found in both documents at once, and a section shown as moved"></a> <a href="screenshots/diff-view-dark.png"><img
-src="screenshots/diff-view-dark.png" width="680"
-alt="The diff view in the dark look"></a></pre>
+<!-- 810 is GitHub's README column (838) less a cell's padding and borders: one picture fills the strip. The <hr> holds
+     that width; without it, the pictures all shrink to fit and nothing scrolls. -->
+<table>
+<tr>
+<td><b>The document view</b>, each paragraph laid out much as in Word
+<hr width="810">
+<a href="screenshots/document-view.png"><img
+src="screenshots/document-view.png" width="810" alt="Two versions of a procedure in the document view: changed words and a replaced picture marked"></a></td>
+<td>&nbsp;&nbsp;&nbsp;</td>
+<td><b>A workbook</b>: the row added, the costs changed, the total that follows
+<hr width="810">
+<a href="screenshots/excel.png"><img
+src="screenshots/excel.png" width="810" alt="Two versions of an Excel workbook compared"></a></td>
+<td>&nbsp;&nbsp;&nbsp;</td>
+<td><b>The diff view</b>, compact, for the changes at a glance
+<hr width="810">
+<a href="screenshots/diff-view.png"><img
+src="screenshots/diff-view.png" width="810" alt="The diff view"></a></td>
+<td>&nbsp;&nbsp;&nbsp;</td>
+<td><b>Find</b>, in both documents as you type
+<hr width="810">
+<a href="screenshots/find.png"><img
+src="screenshots/find.png" width="810" alt="Finding words in both documents"></a></td>
+<td>&nbsp;&nbsp;&nbsp;</td>
+<td><b>The dark look</b>, here on the diff view
+<hr width="810">
+<a href="screenshots/diff-view-dark.png"><img
+src="screenshots/diff-view-dark.png" width="810" alt="The diff view in a dark look"></a></td>
+</tr>
+</table>
 
-*Scroll sideways for more, click a picture to enlarge it: the document view, an Excel workbook, the compact view, Find,
-the dark look.*
+*Scroll sideways for more; click a picture to enlarge it.*
 
 ## When it helps
 
