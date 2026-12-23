@@ -12,7 +12,20 @@ computer.
 [![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-blue)](LICENSE)
 [![build](https://github.com/j4ckk0/DocComparator/actions/workflows/build.yml/badge.svg)](https://github.com/j4ckk0/DocComparator/actions/workflows/build.yml)
 
-![DocComparator comparing two versions of a procedure: changed words, a replaced picture, a moved section, a table](screenshots/demo.gif)
+<pre><a href="screenshots/document-view.png"><img
+src="screenshots/document-view.png" width="680"
+alt="The document view: two versions of a procedure laid out as in Word, the changed words and the replaced picture marked"></a> <a href="screenshots/excel.png"><img
+src="screenshots/excel.png" width="680"
+alt="Two versions of an Excel workbook: a row added, costs changed, and the total that follows"></a> <a href="screenshots/diff-view.png"><img
+src="screenshots/diff-view.png" width="680"
+alt="The compact diff view of the same procedure, with the changes at a glance"></a> <a href="screenshots/find.png"><img
+src="screenshots/find.png" width="680"
+alt="A word found in both documents at once, and a section shown as moved"></a> <a href="screenshots/diff-view-dark.png"><img
+src="screenshots/diff-view-dark.png" width="680"
+alt="The diff view in the dark look"></a></pre>
+
+*Scroll sideways for more, click a picture to enlarge it: the document view, an Excel workbook, the compact view, Find,
+the dark look.*
 
 ## When it helps
 
@@ -63,33 +76,6 @@ first time.
 
 The two sides can be of different formats: a Word document and the PDF made from it, for instance. The older `.doc` and
 `.xls` files are not read: save them as `.docx` or `.xlsx` first.
-
-## More pictures
-
-**A workbook**: the row added, the costs changed, the total that follows.
-
-![Two versions of an Excel workbook compared](screenshots/excel.png)
-
-<details>
-<summary><b>The document view, the compact view, the dark look and the search</b></summary>
-
-**The document view**, each paragraph laid out much as in Word:
-
-![The document view](screenshots/document-view.png)
-
-**The diff view**, compact, for the changes at a glance:
-
-![The diff view](screenshots/diff-view.png)
-
-**The dark look**:
-
-![The diff view in a dark look](screenshots/diff-view-dark.png)
-
-**Find**, in both documents as you type:
-
-![Finding words in both documents](screenshots/find.png)
-
-</details>
 
 ## No network
 
